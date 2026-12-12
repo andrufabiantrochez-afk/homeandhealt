@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0A2E5C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="IPS Control Comercial" />
+  <title>IPS Home and Health - Control Comercial Semanal</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Chart.js para Estadísticas -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            ips: {
+              navy: '#0A2E5C',
+              blue: '#1E56A0',
+              cyan: '#00A8E8',
+              light: '#F4F7FB',
+              surface: '#FFFFFF'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F7FB;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Animaciones suaves */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Scrollbar limpio */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Inputs numéricos limpios */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-ips-cyan selection:text-white">
+
+  <!-- TOAST / NOTIFICACIÓN FLOTANTE (Reemplazo seguro de alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 fade-in">
+      <div class="flex items-center gap-3 text-ips-navy mb-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold">Confirmar acción</h3>
+      </div>
+      <p id="confirm-message" class="text-slate-600 text-sm leading-relaxed mb-6">¿Estás seguro de continuar?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
+        <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-ips-navy text-white hover:bg-ips-blue transition shadow-sm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 1: SELECCIÓN DE PERFIL / INICIO DE SESIÓN                    -->
+  <!-- ===================================================================== -->
+  <section id="login-screen" class="min-h-screen flex flex-col justify-between p-4 sm:p-8 bg-gradient-to-br from-[#F4F7FB] via-white to-[#E6F0FA]">
+    <div class="max-w-4xl w-full mx-auto my-auto py-6">
+      
+      <!-- Header con Logo IPS Home and Health -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg shadow-ips-navy/5 border border-slate-100 text-center mb-8">
+        <div id="login-logo-container" class="flex justify-center mb-4">
+          <!-- El SVG oficial de IPS Home and Health se inyecta aquí -->
+        </div>
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-ips-navy/5 text-ips-navy text-xs font-bold tracking-wide uppercase mb-2">
+          <span class="w-2 h-2 rounded-full bg-ips-cyan animate-pulse"></span>
+          Sistema de Control Comercial Semanal
+        </div>
+        <p class="text-slate-500 text-sm max-w-lg mx-auto">
+          Selecciona tu perfil operativo para registrar prospectos de Meta, cierres por jornada y analizar la efectividad comercial.
+        </p>
+      </div>
+
+      <!-- Tarjetas de Selección de Usuario -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        
+        <!-- Usuario 1: Ecografías -->
+        <button onclick="selectProfile('ecografias')" class="group text-left bg-white hover:bg-ips-navy rounded-3xl p-6 shadow-md hover:shadow-xl border-2 border-transparent hover:border-ips-cyan transition-all duration-300 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-sky-100 text-ips-blue group-hover:bg-white/15 group-hover:text-ips-cyan flex items-center justify-center transition">
+                <i data-lucide="activity" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-sky-50 text-ips-blue group-hover:bg-white/10 group-hover:text-white">Línea 1</span>
+            </div>
+            <h2 class="text-xl font-extrabold text-ips-navy group-hover:text-white mb-1">Asesor Ecografías</h2>
+            <p class="text-xs text-slate-500 group-hover:text-slate-200 mb-4">
+              Florida, Palmira, Cerrito, Buga, Tuluá y jornadas asignadas.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100 group-hover:border-white/15">
+            <span class="text-xs font-semibold text-ips-blue group-hover:text-ips-cyan">Ingresar al panel</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-ips-blue group-hover:text-white transform group-hover:translate-x-1 transition"></i>
+          </div>
+        </button>
+
+        <!-- Usuario 2: Dr. Carlos Canencio -->
+        <button onclick="selectProfile('canencio')" class="group text-left bg-white hover:bg-ips-navy rounded-3xl p-6 shadow-md hover:shadow-xl border-2 border-transparent hover:border-ips-cyan transition-all duration-300 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 group-hover:bg-white/15 group-hover:text-ips-cyan flex items-center justify-center transition">
+                <i data-lucide="stethoscope" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 group-hover:bg-white/10 group-hover:text-white">Línea 2</span>
+            </div>
+            <h2 class="text-xl font-extrabold text-ips-navy group-hover:text-white mb-1">Dr. Carlos Canencio</h2>
+            <p class="text-xs text-slate-500 group-hover:text-slate-200 mb-4">
+              Pereira, Armenia, Buga, Roldanillo, Palmira, Tuluá y más.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100 group-hover:border-white/15">
+            <span class="text-xs font-semibold text-indigo-700 group-hover:text-ips-cyan">Ingresar al panel</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-indigo-700 group-hover:text-white transform group-hover:translate-x-1 transition"></i>
+          </div>
+        </button>
+
+        <!-- Usuario 3: Director Comercial -->
+        <button onclick="selectProfile('director')" class="group text-left bg-gradient-to-br from-ips-navy to-[#134280] text-white rounded-3xl p-6 shadow-lg hover:shadow-2xl border-2 border-ips-navy hover:border-ips-cyan transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-28 h-28 bg-ips-cyan/15 rounded-full blur-xl"></div>
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-white/15 text-ips-cyan flex items-center justify-center">
+                <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-ips-cyan/20 text-ips-cyan">Gerencia</span>
+            </div>
+            <h2 class="text-xl font-extrabold text-white mb-1">Director Comercial</h2>
+            <p class="text-xs text-slate-200 mb-4">
+              Andru • Vista consolidada, estadísticas comparativas, historial e importación.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/15">
+            <span class="text-xs font-semibold text-ips-cyan">Panel Ejecutivo</span>
+            <i data-lucide="shield-check" class="w-4 h-4 text-ips-cyan transform group-hover:scale-110 transition"></i>
+          </div>
+        </button>
+
+      </div>
+
+      <!-- Modal/Caja de PIN opcional -->
+      <div id="pin-box" class="hidden mt-6 max-w-md mx-auto bg-white rounded-2xl p-6 shadow-xl border border-slate-200 fade-in">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-ips-navy flex items-center gap-2">
+            <i data-lucide="lock" class="w-4 h-4 text-ips-cyan"></i>
+            <span id="pin-profile-name">Acceso Protegido</span>
+          </h3>
+          <button onclick="closePinBox()" class="text-slate-400 hover:text-slate-600 p-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">Ingresa el PIN de 4 dígitos configurado para este perfil.</p>
+        <div class="flex gap-2">
+          <input type="password" id="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full text-center tracking-[0.5em] text-lg font-bold px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-ips-blue focus:ring-2 focus:ring-ips-blue/20" onkeydown="if(event.key==='Enter') verifyPin()">
+          <button onclick="verifyPin()" class="px-5 py-2.5 rounded-xl bg-ips-navy text-white font-semibold text-sm hover:bg-ips-blue transition shrink-0">Entrar</button>
+        </div>
+      </div>
+
+      <!-- Escala de Calificación Rápida en Inicio -->
+      <div class="mt-8 bg-white/80 backdrop-blur rounded-2xl p-4 border border-slate-200/70">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-ips-navy flex items-center gap-1.5">
+            <i data-lucide="award" class="w-4 h-4 text-ips-cyan"></i>
+            Escala de Efectividad Comercial:
+          </span>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 font-semibold">10%-20%: BAJA</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold">20%-30%: ACEPTABLE</span>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 font-semibold">30%-40%: BUENA</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-semibold">40%-50%: MUY BUENA</span>
+            <span class="px-2.5 py-1 rounded-lg bg-green-600 text-white font-semibold">50%+: EXCELENTE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center text-xs text-slate-400 py-2">
+      IPS Home and Health Salud en Casa • Gestión Comercial & Leads Meta
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 2: APLICACIÓN PRINCIPAL (WORKSPACE)                          -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex-col pb-20 md:pb-8">
+    
+    <!-- TOP NAVBAR -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        
+        <!-- Logo Compacto -->
+        <div class="flex items-center gap-3">
+          <div id="header-logo-container" class="h-10 flex items-center"></div>
+          <div class="hidden sm:block h-6 w-px bg-slate-200"></div>
+          <div class="hidden sm:block">
+            <span id="current-role-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-ips-navy text-white">
+              <i data-lucide="user" class="w-3.5 h-3.5 text-ips-cyan"></i>
+              <span id="current-role-label">Perfil</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Acciones Globales -->
+        <div class="flex items-center gap-2">
+          <button onclick="openModal('pwa-modal')" title="Instalar en Móvil / GitHub" class="p-2.5 rounded-xl text-slate-600 hover:text-ips-navy hover:bg-slate-100 transition flex items-center gap-1.5 text-xs font-semibold">
+            <i data-lucide="smartphone" class="w-4 h-4 text-ips-cyan"></i>
+            <span class="hidden md:inline">App Móvil / GitHub</span>
+          </button>
+
+          <button onclick="openModal('settings-modal')" title="Configuración de Logo, PIN y Ciudades" class="p-2.5 rounded-xl text-slate-600 hover:text-ips-navy hover:bg-slate-100 transition flex items-center gap-1.5 text-xs font-semibold">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span class="hidden md:inline">Ajustes</span>
+          </button>
+
+          <button onclick="logout()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 text-xs font-bold transition flex items-center gap-1.5">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Cambiar Perfil</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Navegación Secundaria (Tabs) -->
+      <div class="bg-slate-50/80 border-t border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto py-1.5 no-scrollbar" id="nav-tabs">
+          <!-- Se renderiza dinámicamente según el rol -->
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL DINÁMICO -->
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 fade-in">
+      <!-- Vistas inyectadas por JS -->
+    </main>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: IMPORTAR REPORTE JSON (PARA CONSOLIDAR DATOS DE ASESORES)      -->
+  <!-- ===================================================================== -->
+  <div id="import-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-ips-navy/10 text-ips-navy flex items-center justify-center">
+            <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-ips-navy text-lg">Importar Reporte de Asesor</h3>
+            <p class="text-xs text-slate-500">Pega el código JSON o carga el archivo enviado por WhatsApp</p>
+          </div>
+        </div>
+        <button onclick="closeModal('import-modal')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Subir archivo .json</label>
+          <input type="file" accept=".json" onchange="handleFileImport(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-ips-navy file:text-white hover:file:bg-ips-blue cursor-pointer">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">O pega aquí el código del reporte:</label>
+          <textarea id="import-json-text" rows="5" placeholder='{"line":"ecografias", ...}' class="w-full rounded-2xl border border-slate-300 p-3 text-xs font-mono focus:outline-none focus:border-ips-blue focus:ring-2 focus:ring-ips-blue/20"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeModal('import-modal')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button onclick="processTextImport()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-ips-navy text-white hover:bg-ips-blue shadow-md flex items-center gap-1.5">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            Consolidar Datos
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CONFIGURACIÓN (LOGO, PIN DE SEGURIDAD, GESTIÓN DE CIUDADES)    -->
+  <!-- ===================================================================== -->
+  <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-100 my-8 fade-in">
+      <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-ips-cyan/15 text-ips-navy flex items-center justify-center">
+            <i data-lucide="sliders" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-ips-navy text-lg">Configuración del Sistema</h3>
+            <p class="text-xs text-slate-500">Personaliza el logo institucional, seguridad y ciudades</p>
+          </div>
+        </div>
+        <button onclick="closeModal('settings-modal')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-6 max-h-[70vh] overflow-y-auto pr-1">
+        
+        <!-- 1. Logo Institucional -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy mb-2">1. Logotipo IPS Home and Health</h4>
+          <p class="text-xs text-slate-500 mb-3">Por defecto se muestra el logotipo vectorial oficial de alta nitidez. Puedes subir una imagen personalizada si lo deseas.</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:border-ips-blue text-xs font-bold text-ips-navy cursor-pointer shadow-2xs transition">
+              <span>Subir imagen de Logo</span>
+              <input type="file" accept="image/*" onchange="uploadCustomLogo(event)" class="hidden">
+            </label>
+            <button onclick="resetCustomLogo()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-red-600 hover:bg-red-50 transition">
+              Restaurar SVG Oficial
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Seguridad PIN Opcional -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy mb-2">2. PIN de Acceso por Perfil (Opcional)</h4>
+          <p class="text-xs text-slate-500 mb-3">Deja en blanco para acceso rápido de 1 toque en el celular, o asigna 4 dígitos para proteger el perfil.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">PIN Ecografías</label>
+              <input type="text" id="set-pin-ecografias" maxlength="4" inputmode="numeric" placeholder="Sin PIN" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">PIN Dr. Canencio</label>
+              <input type="text" id="set-pin-canencio" maxlength="4" inputmode="numeric" placeholder="Sin PIN" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">PIN Director</label>
+              <input type="text" id="set-pin-director" maxlength="4" inputmode="numeric" placeholder="Sin PIN" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center">
+            </div>
+          </div>
+          <button onclick="savePins()" class="mt-3 px-4 py-2 rounded-xl bg-ips-navy text-white text-xs font-bold hover:bg-ips-blue transition">
+            Guardar PINs
+          </button>
+        </div>
+
+        <!-- 3. Respaldo Total -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy mb-2">3. Respaldo y Restauración de Base de Datos</h4>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportFullBackup()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-ips-navy hover:bg-slate-100 flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Descargar Respaldo Completo
+            </button>
+            <button onclick="confirmResetDemoData()" class="px-4 py-2 rounded-xl bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100 flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Restaurar Datos de Pizarra Inicial
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: GUÍA GITHUB PAGES E INSTALACIÓN EN CELULAR (PWA)               -->
+  <!-- ===================================================================== -->
+  <div id="pwa-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 my-8 fade-in">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-ips-navy text-white flex items-center justify-center">
+            <i data-lucide="smartphone" class="w-5 h-5 text-ips-cyan"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-ips-navy text-lg">Publicar en GitHub e Instalar en Móvil</h3>
+            <p class="text-xs text-slate-500">Convierte esta web en una App instalable en Android y iPhone</p>
+          </div>
+        </div>
+        <button onclick="closeModal('pwa-modal')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 max-h-[70vh] overflow-y-auto pr-1 text-xs text-slate-600">
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 text-ips-navy">
+          <p class="font-bold mb-1">Paso 1: Subir a GitHub Pages</p>
+          <ol class="list-decimal list-inside space-y-1 text-slate-700">
+            <li>Crea un repositorio nuevo en tu cuenta de GitHub (ej. <code class="bg-white px-1.5 py-0.5 rounded font-mono">ips-control-comercial</code>).</li>
+            <li>Sube este archivo guardado como <code class="bg-white px-1.5 py-0.5 rounded font-mono font-bold">index.html</code>.</li>
+            <li>Ve a <strong>Settings → Pages</strong>, selecciona la rama <code class="bg-white px-1.5 py-0.5 rounded font-mono">main</code> y guarda.</li>
+            <li>¡Listo! GitHub te dará un enlace <code class="bg-white px-1.5 py-0.5 rounded font-mono">https://tuusuario.github.io/ips-control-comercial/</code> para compartir con tus asesores.</li>
+          </ol>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-emerald-950">
+          <p class="font-bold mb-1">Paso 2: Instalar en el Celular (como App Nativa)</p>
+          <ul class="list-disc list-inside space-y-1 text-slate-700">
+            <li><strong>En Android (Chrome):</strong> Abre el enlace → Toca los 3 puntos arriba a la derecha → <em>"Instalar aplicación"</em> o <em>"Añadir a pantalla de inicio"</em>.</li>
+            <li><strong>En iPhone (Safari):</strong> Abre el enlace → Toca el botón <em>Compartir</em> (cuadro con flecha) → <em>"Agregar a inicio"</em>.</li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-ips-navy">Opcional: Archivo <code>manifest.json</code> (si deseas ícono PWA avanzado)</span>
+            <button onclick="copyManifestCode()" class="px-3 py-1 rounded-lg bg-ips-navy text-white font-semibold hover:bg-ips-blue transition">Copiar manifest.json</button>
+          </div>
+          <pre id="manifest-code-block" class="bg-slate-900 text-slate-100 p-3 rounded-xl font-mono text-[11px] overflow-x-auto">{
+  "name": "IPS Home and Health - Control Comercial",
+  "short_name": "IPS Comercial",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F4F7FB",
+  "theme_color": "#0A2E5C",
+  "orientation": "portrait"
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE LA APLICACIÓN (JAVASCRIPT)                                  -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. LOGOTIPO OFICIAL SVG DE IPS HOME AND HEALTH SALUD EN CASA
+    // =========================================================================
+    const OFFICIAL_LOGO_SVG = `
+      <svg viewBox="0 0 540 245" class="w-full h-full max-h-24 select-none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IPS Home and Health Salud en Casa">
+        <!-- Texto superior: IPS -->
+        <text x="195" y="64" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="48" fill="#0A2E5C" letter-spacing="1">IPS</text>
+        
+        <!-- Texto central grande: HOME -->
+        <text x="86" y="138" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="78" fill="#0A2E5C" letter-spacing="-1.5">HOME</text>
+        
+        <!-- Texto inferior 1: AND HEALTH -->
+        <text x="95" y="189" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="31" fill="#0A2E5C" letter-spacing="0.5">AND HEALTH</text>
+        
+        <!-- Texto inferior 2: SALUD EN CASA -->
+        <text x="92" y="220" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="27" fill="#0A2E5C" letter-spacing="0.5">SALUD EN CASA</text>
+        
+        <!-- Círculo izquierdo del estetoscopio (campana) -->
+        <circle cx="48" cy="156" r="24" fill="none" stroke="#0A2E5C" stroke-width="11"/>
+        
+        <!-- Línea horizontal + Pulso ECG + Tubo hacia estetoscopio -->
+        <path d="M 72 156 L 355 156 L 365 215 L 392 65 L 412 156 L 434 156 L 446 198 L 460 156 L 472 156 Q 484 156 484 142 L 484 102" 
+              fill="none" stroke="#0A2E5C" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+        
+        <!-- Arco auricular del estetoscopio derecho -->
+        <path d="M 466 26 C 442 26 436 42 440 68 C 444 92 462 104 484 104 C 506 104 524 92 528 68 C 532 42 526 26 502 26" 
+              fill="none" stroke="#0A2E5C" stroke-width="10.5" stroke-linecap="round"/>
+        
+        <!-- Olivas superiores del estetoscopio -->
+        <ellipse cx="465" cy="26" rx="10" ry="6" fill="#0A2E5C"/>
+        <ellipse cx="503" cy="26" rx="10" ry="6" fill="#0A2E5C"/>
+      </svg>
+    `;
+
+    // =========================================================================
+    // 2. DATOS INICIALES PRECARGADOS (EXTRAÍDOS DE LAS PIZARRAS SUBIDAS)
+    // =========================================================================
+    function getFutureDateStr(daysFromNow) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysFromNow);
+      return d.toISOString().split('T')[0];
+    }
+
+    const DEFAULT_STATE = {
+      customLogo: null,
+      pins: {
+        ecografias: '',
+        canencio: '',
+        director: ''
+      },
+      weekLabel: 'Semana Actual',
+      lines: {
+        ecografias: {
+          id: 'ecografias',
+          name: 'Paquetes de Ecografías',
+          advisorName: 'Asesor Ecografías',
+          updatedAt: new Date().toLocaleString('es-CO'),
+          cities: [
+            { id: 'eco-1', city: 'Florida', leads: 40, closed: 14, nextDate: getFutureDateStr(2), manualDays: null },
+            { id: 'eco-2', city: 'Palmira', leads: 18, closed: 2, nextDate: getFutureDateStr(3), manualDays: null },
+            { id: 'eco-3', city: 'Cerrito', leads: 14, closed: 1, nextDate: getFutureDateStr(4), manualDays: null },
+            { id: 'eco-4', city: 'Buga', leads: 10, closed: 0, nextDate: getFutureDateStr(5), manualDays: null },
+            { id: 'eco-5', city: 'Tuluá', leads: 7, closed: 0, nextDate: getFutureDateStr(6), manualDays: null }
+          ]
+        },
+        canencio: {
+          id: 'canencio',
+          name: 'Paquetes Dr. Carlos Canencio',
+          advisorName: 'Asesor Dr. Carlos Canencio',
+          updatedAt: new Date().toLocaleString('es-CO'),
+          cities: [
+            { id: 'can-1', city: 'Pereira', leads: 0, closed: 0, nextDate: '', manualDays: null },
+            { id: 'can-2', city: 'Armenia', leads: 15, closed: 6, nextDate: getFutureDateStr(3), manualDays: null },
+            { id: 'can-3', city: 'Buga', leads: 40, closed: 10, nextDate: getFutureDateStr(4), manualDays: null },
+            { id: 'can-4', city: 'Roldanillo', leads: 12, closed: 4, nextDate: getFutureDateStr(7), manualDays: null },
+            { id: 'can-5', city: 'Palmira', leads: 50, closed: 14, nextDate: getFutureDateStr(5), manualDays: null },
+            { id: 'can-6', city: 'Tuluá', leads: 25, closed: 8, nextDate: getFutureDateStr(8), manualDays: null }
+          ]
+        }
+      },
+      history: []
+    };
+
+    const STORAGE_KEY = 'ips_home_health_comercial_v1';
+    let appState = loadState();
+    let currentUser = null; // 'ecografias' | 'canencio' | 'director'
+    let activeTab = 'report'; // 'report' | 'stats' | 'history' | 'consolidated'
+    let pendingPinProfile = null;
+    let chartInstances = {};
+
+    // =========================================================================
+    // 3. PERSISTENCIA EN LOCALSTORAGE
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        // Mezcla segura por si faltan propiedades
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          lines: {
+            ecografias: { ...DEFAULT_STATE.lines.ecografias, ...(parsed.lines?.ecografias || {}) },
+            canencio: { ...DEFAULT_STATE.lines.canencio, ...(parsed.lines?.canencio || {}) }
+          }
+        };
+      } catch (e) {
+        console.error('Error cargando estado:', e);
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Error guardando en memoria local', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 4. LÓGICA DE NEGOCIO: CÁLCULOS DE DÍAS, PORCENTAJE Y CALIFICACIÓN
+    // =========================================================================
+    function calculateDaysRemaining(dateStr, manualDays) {
+      if (manualDays !== null && manualDays !== '' && !isNaN(Number(manualDays))) {
+        return Number(manualDays);
+      }
+      if (!dateStr) return null;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const [y, m, d] = dateStr.split('-').map(Number);
+      if (!y || !m || !d) return null;
+      const target = new Date(y, m - 1, d);
+      target.setHours(0, 0, 0, 0);
+      const diffTime = target.getTime() - today.getTime();
+      return Math.round(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    function calculatePercentage(leads, closed) {
+      const l = Number(leads) || 0;
+      const c = Number(closed) || 0;
+      if (l <= 0) return 0;
+      return Math.round((c / l) * 1000) / 10; // 1 decimal si aplica
+    }
+
+    /**
+     * Tabla de calificación exacta según imagen subida:
+     * 10% - 20% = BAJA
+     * 20% - 30% = ACEPTABLE
+     * 30% - 40% = BUENA
+     * 40% - 50% = MUY BUENA
+     * 50% - 100% = EXCELENTE
+     */
+    function getRatingInfo(pct) {
+      if (pct >= 50) {
+        return {
+          label: 'EXCELENTE',
+          bg: 'bg-emerald-600',
+          text: 'text-white',
+          softBg: 'bg-emerald-50',
+          softText: 'text-emerald-800',
+          border: 'border-emerald-300',
+          hex: '#059669'
+        };
+      }
+      if (pct >= 40) {
+        return {
+          label: 'MUY BUENA',
+          bg: 'bg-emerald-500',
+          text: 'text-white',
+          softBg: 'bg-emerald-50',
+          softText: 'text-emerald-700',
+          border: 'border-emerald-200',
+          hex: '#10B981'
+        };
+      }
+      if (pct >= 30) {
+        return {
+          label: 'BUENA',
+          bg: 'bg-blue-600',
+          text: 'text-white',
+          softBg: 'bg-blue-50',
+          softText: 'text-blue-700',
+          border: 'border-blue-200',
+          hex: '#2563EB'
+        };
+      }
+      if (pct >= 20) {
+        return {
+          label: 'ACEPTABLE',
+          bg: 'bg-amber-500',
+          text: 'text-white',
+          softBg: 'bg-amber-50',
+          softText: 'text-amber-800',
+          border: 'border-amber-200',
+          hex: '#F59E0B'
+        };
+      }
+      if (pct >= 10) {
+        return {
+          label: 'BAJA',
+          bg: 'bg-red-500',
+          text: 'text-white',
+          softBg: 'bg-red-50',
+          softText: 'text-red-700',
+          border: 'border-red-200',
+          hex: '#EF4444'
+        };
+      }
+      return {
+        label: 'SIN META (<10%)',
+        bg: 'bg-slate-200',
+        text: 'text-slate-700',
+        softBg: 'bg-slate-100',
+        softText: 'text-slate-600',
+        border: 'border-slate-200',
+        hex: '#94A3B8'
+      };
+    }
+
+    function getLineSummary(lineKey) {
+      const line = appState.lines[lineKey];
+      let totalLeads = 0;
+      let totalClosed = 0;
+      let bestCity = null;
+      let bestPct = -1;
+      let alertCity = null;
+
+      line.cities.forEach(item => {
+        const l = Number(item.leads) || 0;
+        const c = Number(item.closed) || 0;
+        const pct = calculatePercentage(l, c);
+        const days = calculateDaysRemaining(item.nextDate, item.manualDays);
+
+        totalLeads += l;
+        totalClosed += c;
+
+        if (l > 0 && pct > bestPct) {
+          bestPct = pct;
+          bestCity = { ...item, pct };
+        }
+
+        // Alerta si faltan <= 2 días y porcentaje < 20%
+        if (l > 0 && days !== null && days >= 0 && days <= 2 && pct < 20) {
+          alertCity = { ...item, pct, days };
+        }
+      });
+
+      const globalPct = calculatePercentage(totalLeads, totalClosed);
+      const rating = getRatingInfo(globalPct);
+
+      return {
+        totalLeads,
+        totalClosed,
+        globalPct,
+        rating,
+        bestCity,
+        alertCity
+      };
+    }
+
+    // =========================================================================
+    // 5. GESTIÓN DE SESIÓN Y ROLES
+    // =========================================================================
+    function renderLogos() {
+      const loginContainer = document.getElementById('login-logo-container');
+      const headerContainer = document.getElementById('header-logo-container');
+
+      if (appState.customLogo) {
+        if (loginContainer) loginContainer.innerHTML = `<img src="${appState.customLogo}" alt="Logo IPS" class="h-24 object-contain mx-auto">`;
+        if (headerContainer) headerContainer.innerHTML = `<img src="${appState.customLogo}" alt="Logo IPS" class="h-10 object-contain">`;
+      } else {
+        if (loginContainer) loginContainer.innerHTML = `<div class="w-64 sm:w-72 mx-auto">${OFFICIAL_LOGO_SVG}</div>`;
+        if (headerContainer) headerContainer.innerHTML = `<div class="w-28 sm:w-32">${OFFICIAL_LOGO_SVG}</div>`;
+      }
+    }
+
+    function selectProfile(profileKey) {
+      const pin = appState.pins[profileKey];
+      if (pin && pin.trim().length > 0) {
+        pendingPinProfile = profileKey;
+        const names = {
+          ecografias: 'Asesor Ecografías',
+          canencio: 'Asesor Dr. Carlos Canencio',
+          director: 'Director Comercial (Andru)'
+        };
+        document.getElementById('pin-profile-name').textContent = `PIN: ${names[profileKey]}`;
+        document.getElementById('pin-input').value = '';
+        document.getElementById('pin-box').classList.remove('hidden');
+        document.getElementById('pin-input').focus();
+        return;
+      }
+      enterWorkspace(profileKey);
+    }
+
+    function closePinBox() {
+      pendingPinProfile = null;
+      document.getElementById('pin-box').classList.add('hidden');
+    }
+
+    function verifyPin() {
+      if (!pendingPinProfile) return;
+      const entered = document.getElementById('pin-input').value.trim();
+      if (entered === appState.pins[pendingPinProfile]) {
+        const target = pendingPinProfile;
+        closePinBox();
+        enterWorkspace(target);
+      } else {
+        showToast('PIN incorrecto. Intenta nuevamente.', 'error');
+        document.getElementById('pin-input').value = '';
+        document.getElementById('pin-input').focus();
+      }
+    }
+
+    function enterWorkspace(profileKey) {
+      currentUser = profileKey;
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('app-shell').classList.add('flex');
+
+      const roleLabels = {
+        ecografias: 'Asesor Ecografías',
+        canencio: 'Asesor Dr. Carlos Canencio',
+        director: 'Director Comercial (Andru)'
+      };
+      document.getElementById('current-role-label').textContent = roleLabels[profileKey];
+
+      if (profileKey === 'director') {
+        activeTab = 'consolidated';
+      } else {
+        activeTab = 'report';
+      }
+
+      renderNavTabs();
+      renderMainView();
+      lucide.createIcons();
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('flex');
+      document.getElementById('login-screen').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function renderNavTabs() {
+      const nav = document.getElementById('nav-tabs');
+      let tabs = [];
+
+      if (currentUser === 'director') {
+        tabs = [
+          { id: 'consolidated', label: 'Tablero Ejecutivo & Gráficos', icon: 'layout-dashboard' },
+          { id: 'edit_ecografias', label: 'Línea Ecografías', icon: 'activity' },
+          { id: 'edit_canencio', label: 'Línea Dr. Canencio', icon: 'stethoscope' },
+          { id: 'history', label: 'Historial Semanal', icon: 'history' }
+        ];
+      } else {
+        tabs = [
+          { id: 'report', label: 'Reporte Semanal', icon: 'clipboard-edit' },
+          { id: 'stats', label: 'Mis Estadísticas', icon: 'bar-chart-2' },
+          { id: 'history', label: 'Semanas Guardadas', icon: 'history' }
+        ];
+      }
+
+      nav.innerHTML = tabs.map(t => {
+        const isActive = activeTab === t.id;
+        return `
+          <button onclick="switchTab('${t.id}')" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap transition ${
+            isActive
+              ? 'bg-ips-navy text-white shadow-xs'
+              : 'text-slate-600 hover:bg-white hover:text-ips-navy'
+          }">
+            <i data-lucide="${t.icon}" class="w-4 h-4 ${isActive ? 'text-ips-cyan' : ''}"></i>
+            <span>${t.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      renderNavTabs();
+      renderMainView();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. RENDERIZADO DE VISTAS PRINCIPALES
+    // =========================================================================
+    function renderMainView() {
+      const container = document.getElementById('main-content');
+      
+      // Destruir gráficos previos antes de re-renderizar
+      Object.values(chartInstances).forEach(chart => chart && chart.destroy());
+      chartInstances = {};
+
+      if (currentUser === 'director') {
+        if (activeTab === 'consolidated') {
+          container.innerHTML = renderDirectorDashboardHTML();
+          initDirectorCharts();
+        } else if (activeTab === 'edit_ecografias') {
+          container.innerHTML = renderAdvisorReportHTML('ecografias', true);
+        } else if (activeTab === 'edit_canencio') {
+          container.innerHTML = renderAdvisorReportHTML('canencio', true);
+        } else if (activeTab === 'history') {
+          container.innerHTML = renderHistoryHTML();
+        }
+      } else {
+        if (activeTab === 'report') {
+          container.innerHTML = renderAdvisorReportHTML(currentUser, false);
+        } else if (activeTab === 'stats') {
+          container.innerHTML = renderAdvisorStatsHTML(currentUser);
+          initAdvisorCharts(currentUser);
+        } else if (activeTab === 'history') {
+          container.innerHTML = renderHistoryHTML();
+        }
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7. VISTA DEL ASESOR: REPORTE SEMANAL INTERACTIVO
+    // =========================================================================
+    function renderAdvisorReportHTML(lineKey, isDirectorViewing = false) {
+      const line = appState.lines[lineKey];
+      const summary = getLineSummary(lineKey);
+
+      return `
+        <div class="space-y-6 fade-in">
+          
+          <!-- Cabecera de Línea y Acciones Rápidas -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-ips-navy/10 text-ips-navy">
+                  ${lineKey === 'ecografias' ? 'LÍNEA ECOGRAFÍAS' : 'LÍNEA DR. CARLOS CANENCIO'}
+                </span>
+                <span class="text-xs text-slate-400">Actualizado: ${line.updatedAt || 'Hoy'}</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-black text-ips-navy">${line.name}</h1>
+              <div class="mt-2 flex items-center gap-2">
+                <label class="text-xs font-semibold text-slate-500">Periodo / Semana:</label>
+                <input type="text" value="${appState.weekLabel}" onchange="updateWeekLabel(this.value)" class="px-3 py-1 rounded-lg border border-slate-300 text-xs font-bold text-ips-navy focus:outline-none focus:border-ips-blue">
+              </div>
+            </div>
+
+            <!-- Botones de Acción del Reporte -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="copyWhatsAppSummary('${lineKey}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                <i data-lucide="share-2" class="w-4 h-4"></i>
+                <span>Enviar por WhatsApp</span>
+              </button>
+
+              <button onclick="exportLineJSON('${lineKey}')" class="px-4 py-2.5 rounded-xl bg-ips-navy hover:bg-ips-blue text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4 text-ips-cyan"></i>
+                <span>Exportar Reporte</span>
+              </button>
+
+              <button onclick="saveCurrentWeekToHistory()" class="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-ips-navy border border-sky-200 text-xs font-bold transition flex items-center gap-2">
+                <i data-lucide="bookmark-check" class="w-4 h-4 text-ips-blue"></i>
+                <span>Guardar en Historial</span>
+              </button>
+
+              <button onclick="confirmClearWeek('${lineKey}')" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 text-xs font-bold transition flex items-center gap-1.5" title="Reiniciar valores a 0">
+                <i data-lucide="eraser" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Nueva Semana</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tarjetas Resumen KPI de la Línea -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs">
+              <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
+                <span>PROSPECTOS (META)</span>
+                <i data-lucide="users" class="w-4 h-4 text-ips-cyan"></i>
+              </div>
+              <div class="text-2xl sm:text-3xl font-black text-ips-navy" id="kpi-leads-${lineKey}">${summary.totalLeads}</div>
+              <p class="text-[11px] text-slate-400 mt-1">Total leads recibidos</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs">
+              <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
+                <span>LOGRADAS (CIERRES)</span>
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+              </div>
+              <div class="text-2xl sm:text-3xl font-black text-emerald-600" id="kpi-closed-${lineKey}">${summary.totalClosed}</div>
+              <p class="text-[11px] text-slate-400 mt-1">Paquetes concretados</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs">
+              <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
+                <span>EFECTIVIDAD GLOBAL</span>
+                <i data-lucide="percent" class="w-4 h-4 text-ips-blue"></i>
+              </div>
+              <div class="text-2xl sm:text-3xl font-black text-ips-blue" id="kpi-pct-${lineKey}">${summary.globalPct}%</div>
+              <p class="text-[11px] text-slate-400 mt-1">Conversión de la línea</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+              <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
+                <span>CALIFICACIÓN ACTUAL</span>
+                <i data-lucide="award" class="w-4 h-4 text-amber-500"></i>
+              </div>
+              <div id="kpi-rating-${lineKey}">
+                <span class="inline-block px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black tracking-wide ${summary.rating.bg} ${summary.rating.text}">
+                  ${summary.rating.label}
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Según tabla de metas</p>
+            </div>
+          </div>
+
+          <!-- Tabla / Tarjetas de Ciudades -->
+          <div class="bg-white rounded-3xl shadow-xs border border-slate-200/80 overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-bold text-ips-navy text-base">Control por Ciudad y Jornada</h2>
+                <p class="text-xs text-slate-500">Ingresa los leads de Meta, ventas logradas y la fecha de la próxima jornada.</p>
+              </div>
+              
+              <!-- Agregar Ciudad -->
+              <div class="flex items-center gap-2">
+                <input type="text" id="new-city-input-${lineKey}" placeholder="Nueva ciudad..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:border-ips-blue w-36 sm:w-44" onkeydown="if(event.key==='Enter') addCity('${lineKey}')">
+                <button onclick="addCity('${lineKey}')" class="px-3.5 py-2 rounded-xl bg-ips-navy hover:bg-ips-blue text-white text-xs font-bold transition flex items-center gap-1 shrink-0">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Ciudad</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Vista Desktop: Tabla Profesional -->
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-500 text-[11px] font-extrabold uppercase tracking-wider border-b border-slate-200">
+                    <th class="py-3.5 px-4">Ciudad</th>
+                    <th class="py-3.5 px-3 text-center">Prospectos (Meta)</th>
+                    <th class="py-3.5 px-3 text-center">Logradas</th>
+                    <th class="py-3.5 px-3">Próxima Jornada</th>
+                    <th class="py-3.5 px-3 text-center">Días Faltan</th>
+                    <th class="py-3.5 px-3 text-center">% Logrado</th>
+                    <th class="py-3.5 px-4 text-center">Calificación</th>
+                    <th class="py-3.5 px-3 text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                  ${line.cities.map((item, idx) => renderCityTableRow(lineKey, item, idx)).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Vista Móvil: Tarjetas Táctiles Cómodas -->
+            <div class="md:hidden divide-y divide-slate-100">
+              ${line.cities.map((item, idx) => renderCityMobileCard(lineKey, item, idx)).join('')}
+            </div>
+          </div>
+
+          <!-- Leyenda de Escala de Calificación -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-ips-navy">Tabla de Calificación IPS:</span>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg bg-red-500 text-white font-bold">10% - 20% = BAJA</span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold">20% - 30% = ACEPTABLE</span>
+              <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold">30% - 40% = BUENA</span>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-white font-bold">40% - 50% = MUY BUENA</span>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold">50% - 100% = EXCELENTE</span>
+            </div>
+          </div>
+
+        </div>
+      `;
+    }
+
+    function renderDaysBadge(days) {
+      if (days === null || days === undefined) {
+        return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-xs font-semibold">Sin fecha</span>`;
+      }
+      if (days < 0) {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">Pasó (${Math.abs(days)}d)</span>`;
+      }
+      if (days === 0) {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold animate-pulse">¡ES HOY!</span>`;
+      }
+      if (days <= 2) {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 text-xs font-extrabold">🔥 ${days} ${days === 1 ? 'día' : 'días'}</span>`;
+      }
+      return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-sky-50 text-ips-blue text-xs font-bold">${days} días</span>`;
+    }
+
+    function renderCityTableRow(lineKey, item, idx) {
+      const pct = calculatePercentage(item.leads, item.closed);
+      const rating = getRatingInfo(pct);
+      const days = calculateDaysRemaining(item.nextDate, item.manualDays);
+
+      return `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4 font-extrabold text-ips-navy">
+            <input type="text" value="${item.city}" onchange="updateCityField('${lineKey}', ${idx}, 'city', this.value)" class="font-extrabold text-ips-navy bg-transparent border-b border-transparent hover:border-slate-300 focus:border-ips-blue focus:outline-none w-32">
+          </td>
+          <td class="py-3 px-3 text-center">
+            <input type="number" min="0" value="${item.leads}" oninput="updateCityField('${lineKey}', ${idx}, 'leads', this.value)" class="w-20 text-center font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl py-1.5 focus:outline-none focus:border-ips-blue focus:bg-white">
+          </td>
+          <td class="py-3 px-3 text-center">
+            <input type="number" min="0" value="${item.closed}" oninput="updateCityField('${lineKey}', ${idx}, 'closed', this.value)" class="w-20 text-center font-bold text-emerald-700 bg-emerald-50/50 border border-emerald-300 rounded-xl py-1.5 focus:outline-none focus:border-emerald-600 focus:bg-white">
+          </td>
+          <td class="py-3 px-3">
+            <input type="date" value="${item.nextDate || ''}" onchange="updateCityField('${lineKey}', ${idx}, 'nextDate', this.value)" class="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-ips-blue">
+          </td>
+          <td class="py-3 px-3 text-center" id="days-cell-${lineKey}-${idx}">
+            ${renderDaysBadge(days)}
+          </td>
+          <td class="py-3 px-3 text-center font-black text-base text-ips-navy" id="pct-cell-${lineKey}-${idx}">
+            ${pct}%
+          </td>
+          <td class="py-3 px-4 text-center" id="rating-cell-${lineKey}-${idx}">
+            <span class="inline-block px-3 py-1 rounded-xl text-[11px] font-extrabold tracking-wide ${rating.bg} ${rating.text}">
+              ${rating.label}
+            </span>
+          </td>
+          <td class="py-3 px-3 text-center">
+            <button onclick="removeCity('${lineKey}', ${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" title="Eliminar ciudad">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </td>
+        </tr>
+      `;
+    }
+
+    function renderCityMobileCard(lineKey, item, idx) {
+      const pct = calculatePercentage(item.leads, item.closed);
+      const rating = getRatingInfo(pct);
+      const days = calculateDaysRemaining(item.nextDate, item.manualDays);
+
+      return `
+        <div class="p-4 space-y-3 bg-white">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-ips-cyan"></span>
+              <input type="text" value="${item.city}" onchange="updateCityField('${lineKey}', ${idx}, 'city', this.value)" class="font-black text-base text-ips-navy bg-transparent border-b border-transparent focus:border-ips-blue focus:outline-none w-36">
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="mobile-rating-${lineKey}-${idx}" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${rating.bg} ${rating.text}">
+                ${rating.label}
+              </span>
+              <button onclick="removeCity('${lineKey}', ${idx})" class="p-1.5 text-slate-400 hover:text-red-500">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Prospectos</label>
+              <input type="number" min="0" inputmode="numeric" value="${item.leads}" oninput="updateCityField('${lineKey}', ${idx}, 'leads', this.value)" class="w-full font-extrabold text-base text-ips-navy bg-white border border-slate-300 rounded-lg px-2 py-1 text-center">
+            </div>
+
+            <div class="bg-emerald-50/50 p-2.5 rounded-xl border border-emerald-200/80">
+              <label class="block text-[10px] font-bold text-emerald-700 uppercase mb-1">Logradas</label>
+              <input type="number" min="0" inputmode="numeric" value="${item.closed}" oninput="updateCityField('${lineKey}', ${idx}, 'closed', this.value)" class="w-full font-extrabold text-base text-emerald-700 bg-white border border-emerald-300 rounded-lg px-2 py-1 text-center">
+            </div>
+
+            <div class="bg-ips-navy/5 p-2.5 rounded-xl border border-ips-navy/10 flex flex-col justify-center items-center">
+              <span class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">% Logrado</span>
+              <span id="mobile-pct-${lineKey}-${idx}" class="text-lg font-black text-ips-navy">${pct}%</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-2">
+              <label class="text-[11px] font-bold text-slate-500">Jornada:</label>
+              <input type="date" value="${item.nextDate || ''}" onchange="updateCityField('${lineKey}', ${idx}, 'nextDate', this.value)" class="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1">
+            </div>
+            <div id="mobile-days-${lineKey}-${idx}">
+              ${renderDaysBadge(days)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Actualización en vivo sin perder el foco del input
+    function updateCityField(lineKey, idx, field, value) {
+      const item = appState.lines[lineKey].cities[idx];
+      if (!item) return;
+
+      if (field === 'leads' || field === 'closed') {
+        item[field] = Math.max(0, parseInt(value, 10) || 0);
+      } else if (field === 'nextDate') {
+        item.nextDate = value;
+        item.manualDays = null;
+      } else {
+        item[field] = value;
+      }
+
+      appState.lines[lineKey].updatedAt = new Date().toLocaleString('es-CO');
+      saveState();
+
+      // Actualizar celdas calculadas en tiempo real
+      const pct = calculatePercentage(item.leads, item.closed);
+      const rating = getRatingInfo(pct);
+      const days = calculateDaysRemaining(item.nextDate, item.manualDays);
+
+      const pctCell = document.getElementById(`pct-cell-${lineKey}-${idx}`);
+      if (pctCell) pctCell.textContent = `${pct}%`;
+
+      const mobilePct = document.getElementById(`mobile-pct-${lineKey}-${idx}`);
+      if (mobilePct) mobilePct.textContent = `${pct}%`;
+
+      const ratingCell = document.getElementById(`rating-cell-${lineKey}-${idx}`);
+      if (ratingCell) {
+        ratingCell.innerHTML = `<span class="inline-block px-3 py-1 rounded-xl text-[11px] font-extrabold tracking-wide ${rating.bg} ${rating.text}">${rating.label}</span>`;
+      }
+
+      const mobileRating = document.getElementById(`mobile-rating-${lineKey}-${idx}`);
+      if (mobileRating) {
+        mobileRating.className = `px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${rating.bg} ${rating.text}`;
+        mobileRating.textContent = rating.label;
+      }
+
+      const daysCell = document.getElementById(`days-cell-${lineKey}-${idx}`);
+      if (daysCell) daysCell.innerHTML = renderDaysBadge(days);
+
+      const mobileDays = document.getElementById(`mobile-days-${lineKey}-${idx}`);
+      if (mobileDays) mobileDays.innerHTML = renderDaysBadge(days);
+
+      // Actualizar KPIs superiores de la línea
+      const summary = getLineSummary(lineKey);
+      const kpiLeads = document.getElementById(`kpi-leads-${lineKey}`);
+      const kpiClosed = document.getElementById(`kpi-closed-${lineKey}`);
+      const kpiPct = document.getElementById(`kpi-pct-${lineKey}`);
+      const kpiRating = document.getElementById(`kpi-rating-${lineKey}`);
+
+      if (kpiLeads) kpiLeads.textContent = summary.totalLeads;
+      if (kpiClosed) kpiClosed.textContent = summary.totalClosed;
+      if (kpiPct) kpiPct.textContent = `${summary.globalPct}%`;
+      if (kpiRating) {
+        kpiRating.innerHTML = `<span class="inline-block px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black tracking-wide ${summary.rating.bg} ${summary.rating.text}">${summary.rating.label}</span>`;
+      }
+    }
+
+    function addCity(lineKey) {
+      const input = document.getElementById(`new-city-input-${lineKey}`);
+      const name = input.value.trim();
+      if (!name) {
+        showToast('Escribe el nombre de la ciudad primero.', 'warning');
+        return;
+      }
+      appState.lines[lineKey].cities.push({
+        id: `${lineKey}-${Date.now()}`,
+        city: name,
+        leads: 0,
+        closed: 0,
+        nextDate: getFutureDateStr(5),
+        manualDays: null
+      });
+      input.value = '';
+      saveState();
+      renderMainView();
+      showToast(`Ciudad "${name}" agregada correctamente.`, 'success');
+    }
+
+    function removeCity(lineKey, idx) {
+      const cityName = appState.lines[lineKey].cities[idx]?.city || 'esta ciudad';
+      openConfirm(
+        'Eliminar ciudad',
+        `¿Deseas eliminar "${cityName}" de este listado?`,
+        () => {
+          appState.lines[lineKey].cities.splice(idx, 1);
+          saveState();
+          renderMainView();
+          showToast(`Ciudad "${cityName}" eliminada.`, 'info');
+        }
+      );
+    }
+
+    function updateWeekLabel(val) {
+      appState.weekLabel = val.trim() || 'Semana Actual';
+      saveState();
+      showToast('Nombre de semana actualizado.', 'success');
+    }
+
+    function confirmClearWeek(lineKey) {
+      openConfirm(
+        'Iniciar Nueva Semana',
+        'Esto pondrá en 0 los Prospectos y Logradas de todas las ciudades de esta línea para comenzar una semana nueva. ¿Deseas continuar? (Consejo: guarda primero en el historial).',
+        () => {
+          appState.lines[lineKey].cities.forEach(c => {
+            c.leads = 0;
+            c.closed = 0;
+          });
+          appState.lines[lineKey].updatedAt = new Date().toLocaleString('es-CO');
+          saveState();
+          renderMainView();
+          showToast('Datos reiniciados para la nueva semana.', 'success');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 8. COMPARTIR POR WHATSAPP Y EXPORTAR / IMPORTAR JSON
+    // =========================================================================
+    function copyWhatsAppSummary(lineKey) {
+      const line = appState.lines[lineKey];
+      const summary = getLineSummary(lineKey);
+
+      let text = `🏥 *IPS HOME AND HEALTH - REPORTE COMERCIAL*\n`;
+      text += `📋 *Línea:* ${line.name}\n`;
+      text += `📅 *Periodo:* ${appState.weekLabel}\n`;
+      text += `━━━━━━━━━━━━━━━━━━━━\n`;
+
+      line.cities.forEach(c => {
+        const pct = calculatePercentage(c.leads, c.closed);
+        const rating = getRatingInfo(pct);
+        const days = calculateDaysRemaining(c.nextDate, c.manualDays);
+        const daysTxt = days !== null ? ` | Faltan: ${days}d` : '';
+        text += `📍 *${c.city}:* ${c.closed}/${c.leads} (*${pct}%* - ${rating.label})${daysTxt}\n`;
+      });
+
+      text += `━━━━━━━━━━━━━━━━━━━━\n`;
+      text += `📊 *TOTAL PROSPECTOS:* ${summary.totalLeads}\n`;
+      text += `✅ *TOTAL LOGRADAS:* ${summary.totalClosed}\n`;
+      text += `🎯 *EFECTIVIDAD GLOBAL:* ${summary.globalPct}%\n`;
+      text += `🏆 *CALIFICACIÓN:* *${summary.rating.label}*`;
+
+      copyToClipboard(text, '¡Resumen copiado! Listo para pegar en WhatsApp.');
+    }
+
+    function exportLineJSON(lineKey) {
+      const payload = {
+        app: 'IPS_HOME_AND_HEALTH',
+        type: 'LINE_REPORT',
+        lineKey: lineKey,
+        weekLabel: appState.weekLabel,
+        exportedAt: new Date().toISOString(),
+        data: appState.lines[lineKey]
+      };
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Reporte_IPS_${lineKey}_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Archivo JSON descargado. Envíalo al Director Comercial.', 'success');
+    }
+
+    function handleFileImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('import-json-text').value = e.target.result;
+      };
+      reader.readAsText(file);
+    }
+
+    function processTextImport() {
+      const raw = document.getElementById('import-json-text').value.trim();
+      if (!raw) {
+        showToast('Pega un código JSON o selecciona un archivo primero.', 'warning');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.type === 'LINE_REPORT' && parsed.lineKey && parsed.data) {
+          appState.lines[parsed.lineKey] = parsed.data;
+          if (parsed.weekLabel) appState.weekLabel = parsed.weekLabel;
+          saveState();
+          closeModal('import-modal');
+          document.getElementById('import-json-text').value = '';
+          renderMainView();
+          showToast(`Datos de "${parsed.data.name}" consolidados con éxito.`, 'success');
+        } else if (parsed.lines) {
+          // Respaldo completo
+          appState = { ...appState, ...parsed };
+          saveState();
+          closeModal('import-modal');
+          renderMainView();
+          showToast('Respaldo completo restaurado.', 'success');
+        } else {
+          showToast('El formato del archivo no corresponde a un reporte válido de IPS.', 'error');
+        }
+      } catch (err) {
+        showToast('Error al leer el JSON. Verifica que esté completo.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 9. ESTADÍSTICAS DEL ASESOR INDIVIDUAL
+    // =========================================================================
+    function renderAdvisorStatsHTML(lineKey) {
+      const line = appState.lines[lineKey];
+      const summary = getLineSummary(lineKey);
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-black text-ips-navy">Análisis Estadístico: ${line.name}</h2>
+              <p class="text-xs text-slate-500">Rendimiento visual por ciudad y cumplimiento de metas comerciales</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <span class="block text-[11px] font-bold text-slate-400">EFECTIVIDAD GENERAL</span>
+                <span class="text-2xl font-black text-ips-navy">${summary.globalPct}%</span>
+              </div>
+              <span class="px-3.5 py-2 rounded-xl text-xs font-black ${summary.rating.bg} ${summary.rating.text}">
+                ${summary.rating.label}
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs">
+              <h3 class="font-bold text-ips-navy text-sm mb-4">Prospectos Meta vs. Ventas Logradas</h3>
+              <div class="relative h-72 w-full">
+                <canvas id="advisor-bar-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs">
+              <h3 class="font-bold text-ips-navy text-sm mb-4">% de Efectividad por Ciudad (Meta Mínima 30%)</h3>
+              <div class="relative h-72 w-full">
+                <canvas id="advisor-pct-chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function initAdvisorCharts(lineKey) {
+      const line = appState.lines[lineKey];
+      const labels = line.cities.map(c => c.city);
+      const leadsData = line.cities.map(c => Number(c.leads) || 0);
+      const closedData = line.cities.map(c => Number(c.closed) || 0);
+      const pctData = line.cities.map(c => calculatePercentage(c.leads, c.closed));
+      const pctColors = pctData.map(p => getRatingInfo(p).hex);
+
+      const ctx1 = document.getElementById('advisor-bar-chart');
+      if (ctx1) {
+        chartInstances.bar = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Prospectos (Meta)', data: leadsData, backgroundColor: '#93C5FD', borderRadius: 6 },
+              { label: 'Logradas (Cierres)', data: closedData, backgroundColor: '#0A2E5C', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      const ctx2 = document.getElementById('advisor-pct-chart');
+      if (ctx2) {
+        chartInstances.pct = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: '% Efectividad', data: pctData, backgroundColor: pctColors, borderRadius: 8 }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, max: 100 } }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 10. PANEL DEL DIRECTOR COMERCIAL (VISTA CONSOLIDADA Y COMPARATIVA)
+    // =========================================================================
+    function renderDirectorDashboardHTML() {
+      const eco = getLineSummary('ecografias');
+      const can = getLineSummary('canencio');
+
+      const totalLeads = eco.totalLeads + can.totalLeads;
+      const totalClosed = eco.totalClosed + can.totalClosed;
+      const globalPct = calculatePercentage(totalLeads, totalClosed);
+      const globalRating = getRatingInfo(globalPct);
+
+      // Alertas combinadas
+      const alerts = [];
+      ['ecografias', 'canencio'].forEach(key => {
+        appState.lines[key].cities.forEach(c => {
+          const pct = calculatePercentage(c.leads, c.closed);
+          const days = calculateDaysRemaining(c.nextDate, c.manualDays);
+          if ((Number(c.leads) > 0) && days !== null && days >= 0 && days <= 3 && pct < 25) {
+            alerts.push({
+              line: key === 'ecografias' ? 'Ecografías' : 'Dr. Canencio',
+              city: c.city,
+              days,
+              pct,
+              leads: c.leads,
+              closed: c.closed
+            });
+          }
+        });
+      });
+
+      return `
+        <div class="space-y-6 fade-in">
+          
+          <!-- Banner Ejecutivo -->
+          <div class="bg-gradient-to-r from-ips-navy to-[#16498C] rounded-3xl p-6 text-white shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-ips-cyan text-xs font-bold mb-2">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                Dirección Comercial • Consolidado General
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Tablero de Control IPS Home and Health</h1>
+              <p class="text-xs sm:text-sm text-slate-200 mt-1">Comparativa semanal de campañas Meta y cierres por jornada • <strong>${appState.weekLabel}</strong></p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openModal('import-modal')" class="px-4 py-2.5 rounded-xl bg-ips-cyan hover:bg-sky-400 text-ips-navy font-extrabold text-xs shadow-md transition flex items-center gap-2">
+                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                <span>Importar Reporte Asesor</span>
+              </button>
+              <button onclick="saveCurrentWeekToHistory()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs transition flex items-center gap-2">
+                <i data-lucide="archive" class="w-4 h-4"></i>
+                <span>Archivar Semana</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- KPIs Globales de toda la IPS -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
+              <span class="text-[11px] font-extrabold text-slate-400 uppercase">Total Leads Meta</span>
+              <div class="text-3xl font-black text-ips-navy mt-1">${totalLeads}</div>
+              <span class="text-xs text-slate-500 mt-1 block">Eco: ${eco.totalLeads} | Canencio: ${can.totalLeads}</span>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
+              <span class="text-[11px] font-extrabold text-slate-400 uppercase">Total Ventas Logradas</span>
+              <div class="text-3xl font-black text-emerald-600 mt-1">${totalClosed}</div>
+              <span class="text-xs text-slate-500 mt-1 block">Eco: ${eco.totalClosed} | Canencio: ${can.totalClosed}</span>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
+              <span class="text-[11px] font-extrabold text-slate-400 uppercase">Conversión Global IPS</span>
+              <div class="text-3xl font-black text-ips-blue mt-1">${globalPct}%</div>
+              <span class="text-xs text-slate-500 mt-1 block">Promedio ponderado</span>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+              <span class="text-[11px] font-extrabold text-slate-400 uppercase">Estado Comercial</span>
+              <div class="mt-1">
+                <span class="inline-block px-3.5 py-1.5 rounded-xl text-xs font-black ${globalRating.bg} ${globalRating.text}">
+                  ${globalRating.label}
+                </span>
+              </div>
+              <span class="text-xs text-slate-500 mt-1 block">Meta esperada: ≥ 30%</span>
+            </div>
+          </div>
+
+          <!-- Alertas de Jornadas Próximas con Baja Conversión -->
+          ${alerts.length > 0 ? `
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+              <div class="flex items-center gap-2 text-amber-900 font-extrabold text-xs uppercase mb-2">
+                <i data-lucide="bell-ring" class="w-4 h-4 text-amber-600"></i>
+                <span>Ciudades Prioritarias (Jornada próxima con menos del 25% de cierre)</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                ${alerts.map(a => `
+                  <div class="bg-white rounded-xl p-3 border border-amber-200/80 flex items-center justify-between">
+                    <div>
+                      <span class="text-[10px] font-bold text-slate-400 uppercase">${a.line}</span>
+                      <p class="font-extrabold text-sm text-ips-navy">${a.city} <span class="text-xs font-normal text-slate-500">(${a.closed}/${a.leads})</span></p>
+                    </div>
+                    <div class="text-right">
+                      <span class="block text-xs font-black text-red-600">${a.pct}%</span>
+                      <span class="text-[11px] font-bold text-amber-700">Faltan ${a.days}d</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Comparativa Lado a Lado de los 2 Asesores -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            ${renderDirectorLineCard('ecografias', eco)}
+            ${renderDirectorLineCard('canencio', can)}
+          </div>
+
+          <!-- Gráficos Estadísticos Comparativos -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs">
+              <h3 class="font-bold text-ips-navy text-sm mb-1">Prospectos vs. Logradas por Ciudad (Todas las Líneas)</h3>
+              <p class="text-xs text-slate-400 mb-4">Comparación directa de volumen de leads recibidos y cierres reales</p>
+              <div class="relative h-80 w-full">
+                <canvas id="director-cities-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs">
+              <h3 class="font-bold text-ips-navy text-sm mb-1">Comparativa de Efectividad (%)</h3>
+              <p class="text-xs text-slate-400 mb-4">Ecografías vs. Dr. Carlos Canencio</p>
+              <div class="relative h-80 w-full">
+                <canvas id="director-compare-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      `;
+    }
+
+    function renderDirectorLineCard(lineKey, summary) {
+      const line = appState.lines[lineKey];
+      const tabTarget = lineKey === 'ecografias' ? 'edit_ecografias' : 'edit_canencio';
+
+      return `
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-ips-cyan">${lineKey === 'ecografias' ? 'Línea 1' : 'Línea 2'}</span>
+                <h3 class="text-lg font-black text-ips-navy">${line.name}</h3>
+              </div>
+              <span class="px-3 py-1.5 rounded-xl text-xs font-black ${summary.rating.bg} ${summary.rating.text}">
+                ${summary.globalPct}% • ${summary.rating.label}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+              <div class="bg-slate-50 rounded-xl p-2.5">
+                <span class="block text-[10px] font-bold text-slate-400">LEADS</span>
+                <span class="text-lg font-black text-ips-navy">${summary.totalLeads}</span>
+              </div>
+              <div class="bg-emerald-50/70 rounded-xl p-2.5">
+                <span class="block text-[10px] font-bold text-emerald-700">LOGRADAS</span>
+                <span class="text-lg font-black text-emerald-600">${summary.totalClosed}</span>
+              </div>
+              <div class="bg-sky-50/70 rounded-xl p-2.5">
+                <span class="block text-[10px] font-bold text-ips-blue">MEJOR CIUDAD</span>
+                <span class="text-xs font-black text-ips-navy truncate block mt-1">${summary.bestCity ? `${summary.bestCity.city} (${summary.bestCity.pct}%)` : '-'}</span>
+              </div>
+            </div>
+
+            <!-- Mini tabla resumen de ciudades -->
+            <div class="space-y-2 mb-4">
+              ${line.cities.map(c => {
+                const pct = calculatePercentage(c.leads, c.closed);
+                const r = getRatingInfo(pct);
+                const days = calculateDaysRemaining(c.nextDate, c.manualDays);
+                return `
+                  <div class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-xl bg-slate-50/70">
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold text-ips-navy">${c.city}</span>
+                      ${days !== null ? `<span class="text-[10px] text-slate-400">(${days}d)</span>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-slate-600 font-semibold">${c.closed}/${c.leads}</span>
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${r.bg} ${r.text}">${pct}%</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-[11px] text-slate-400">Act: ${line.updatedAt || 'Hoy'}</span>
+            <button onclick="switchTab('${tabTarget}')" class="text-xs font-bold text-ips-blue hover:text-ips-navy flex items-center gap-1">
+              <span>Ver / Editar tabla</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function initDirectorCharts() {
+      const ecoCities = appState.lines.ecografias.cities;
+      const canCities = appState.lines.canencio.cities;
+
+      const combinedLabels = [
+        ...ecoCities.map(c => `${c.city} (Eco)`),
+        ...canCities.map(c => `${c.city} (Can)`)
+      ];
+      const combinedLeads = [
+        ...ecoCities.map(c => Number(c.leads) || 0),
+        ...canCities.map(c => Number(c.leads) || 0)
+      ];
+      const combinedClosed = [
+        ...ecoCities.map(c => Number(c.closed) || 0),
+        ...canCities.map(c => Number(c.closed) || 0)
+      ];
+
+      const ctxCities = document.getElementById('director-cities-chart');
+      if (ctxCities) {
+        chartInstances.dirCities = new Chart(ctxCities, {
+          type: 'bar',
+          data: {
+            labels: combinedLabels,
+            datasets: [
+              { label: 'Prospectos Meta', data: combinedLeads, backgroundColor: '#93C5FD', borderRadius: 5 },
+              { label: 'Ventas Logradas', data: combinedClosed, backgroundColor: '#0A2E5C', borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } },
+            scales: {
+              x: { ticks: { font: { size: 10 } } },
+              y: { beginAtZero: true }
+            }
+          }
+        });
+      }
+
+      const ecoSum = getLineSummary('ecografias');
+      const canSum = getLineSummary('canencio');
+
+      const ctxCompare = document.getElementById('director-compare-chart');
+      if (ctxCompare) {
+        chartInstances.dirCompare = new Chart(ctxCompare, {
+          type: 'bar',
+          data: {
+            labels: ['Ecografías', 'Dr. Canencio'],
+            datasets: [
+              {
+                label: '% Efectividad de Cierre',
+                data: [ecoSum.globalPct, canSum.globalPct],
+                backgroundColor: [ecoSum.rating.hex, canSum.rating.hex],
+                borderRadius: 12,
+                barThickness: 54
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, max: 100 } }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 11. HISTORIAL DE SEMANAS GUARDADAS
+    // =========================================================================
+    function saveCurrentWeekToHistory() {
+      const ecoSum = getLineSummary('ecografias');
+      const canSum = getLineSummary('canencio');
+
+      const snapshot = {
+        id: Date.now(),
+        savedAt: new Date().toLocaleString('es-CO'),
+        weekLabel: appState.weekLabel,
+        ecografias: JSON.parse(JSON.stringify(appState.lines.ecografias)),
+        canencio: JSON.parse(JSON.stringify(appState.lines.canencio)),
+        summary: {
+          ecoPct: ecoSum.globalPct,
+          canPct: canSum.globalPct,
+          totalLeads: ecoSum.totalLeads + canSum.totalLeads,
+          totalClosed: ecoSum.totalClosed + canSum.totalClosed
+        }
+      };
+
+      appState.history.unshift(snapshot);
+      saveState();
+      showToast(`Reporte "${appState.weekLabel}" guardado en el historial.`, 'success');
+    }
+
+    function renderHistoryHTML() {
+      if (!appState.history || appState.history.length === 0) {
+        return `
+          <div class="bg-white rounded-3xl p-10 text-center border border-slate-200/80 shadow-xs fade-in">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="folder-open" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-ips-navy">Aún no hay semanas archivadas</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-5">
+              Cuando finalices el reporte semanal, presiona "Guardar en Historial" para conservar el registro histórico y comparar semanas anteriores.
+            </p>
+            <button onclick="saveCurrentWeekToHistory(); renderMainView();" class="px-5 py-2.5 rounded-xl bg-ips-navy text-white text-xs font-bold hover:bg-ips-blue transition">
+              Guardar Semana Actual Ahora
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-4 fade-in">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-black text-ips-navy">Historial de Reportes Semanales</h2>
+              <p class="text-xs text-slate-500">Registros guardados localmente en este dispositivo</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${appState.history.map((h, idx) => `
+              <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="px-3 py-1 rounded-full bg-ips-navy/10 text-ips-navy text-xs font-extrabold">${h.weekLabel}</span>
+                    <span class="text-[11px] text-slate-400">${h.savedAt}</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2 my-3 text-center">
+                    <div class="bg-slate-50 p-2 rounded-xl">
+                      <span class="block text-[10px] font-bold text-slate-400">LEADS TOTAL</span>
+                      <span class="font-black text-ips-navy">${h.summary.totalLeads}</span>
+                    </div>
+                    <div class="bg-emerald-50 p-2 rounded-xl">
+                      <span class="block text-[10px] font-bold text-emerald-700">LOGRADAS</span>
+                      <span class="font-black text-emerald-600">${h.summary.totalClosed}</span>
+                    </div>
+                    <div class="bg-sky-50 p-2 rounded-xl">
+                      <span class="block text-[10px] font-bold text-ips-blue">ECO / CAN</span>
+                      <span class="font-black text-xs text-ips-navy">${h.summary.ecoPct}% / ${h.summary.canPct}%</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                  <button onclick="deleteHistoryItem(${idx})" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50">Eliminar</button>
+                  <button onclick="restoreHistoryItem(${idx})" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-ips-navy text-white hover:bg-ips-blue">Cargar en Pantalla</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function restoreHistoryItem(idx) {
+      const item = appState.history[idx];
+      if (!item) return;
+      openConfirm(
+        'Cargar Reporte Histórico',
+        `¿Deseas cargar los datos de "${item.weekLabel}" en el panel activo?`,
+        () => {
+          appState.weekLabel = item.weekLabel;
+          appState.lines.ecografias = JSON.parse(JSON.stringify(item.ecografias));
+          appState.lines.canencio = JSON.parse(JSON.stringify(item.canencio));
+          saveState();
+          switchTab(currentUser === 'director' ? 'consolidated' : 'report');
+          showToast('Reporte histórico cargado.', 'success');
+        }
+      );
+    }
+
+    function deleteHistoryItem(idx) {
+      appState.history.splice(idx, 1);
+      saveState();
+      renderMainView();
+      showToast('Registro eliminado del historial.', 'info');
+    }
+
+    // =========================================================================
+    // 12. CONFIGURACIÓN (LOGO, PIN, RESPALDO) Y UTILIDADES UI
+    // =========================================================================
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      if (id === 'settings-modal') {
+        document.getElementById('set-pin-ecografias').value = appState.pins.ecografias || '';
+        document.getElementById('set-pin-canencio').value = appState.pins.canencio || '';
+        document.getElementById('set-pin-director').value = appState.pins.director || '';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function uploadCustomLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        appState.customLogo = e.target.result;
+        saveState();
+        renderLogos();
+        showToast('Logotipo personalizado actualizado.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetCustomLogo() {
+      appState.customLogo = null;
+      saveState();
+      renderLogos();
+      showToast('Logotipo SVG oficial restaurado.', 'info');
+    }
+
+    function savePins() {
+      appState.pins.ecografias = document.getElementById('set-pin-ecografias').value.replace(/\D/g, '').slice(0, 4);
+      appState.pins.canencio = document.getElementById('set-pin-canencio').value.replace(/\D/g, '').slice(0, 4);
+      appState.pins.director = document.getElementById('set-pin-director').value.replace(/\D/g, '').slice(0, 4);
+      saveState();
+      showToast('Configuración de PINs guardada.', 'success');
+    }
+
+    function exportFullBackup() {
+      const jsonStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Respaldo_Completo_IPS_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo completo descargado.', 'success');
+    }
+
+    function confirmResetDemoData() {
+      openConfirm(
+        'Restaurar Datos Iniciales',
+        'Se restaurarán las ciudades y números iniciales de la pizarra. ¿Continuar?',
+        () => {
+          const keepLogo = appState.customLogo;
+          appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          appState.customLogo = keepLogo;
+          saveState();
+          closeModal('settings-modal');
+          if (currentUser) renderMainView();
+          showToast('Datos iniciales restaurados.', 'success');
+        }
+      );
+    }
+
+    function copyManifestCode() {
+      const code = document.getElementById('manifest-code-block').textContent;
+      copyToClipboard(code, 'Código manifest.json copiado al portapapeles.');
+    }
+
+    function copyToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Sistema de Notificaciones Toast
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-ips-navy text-white'
+      };
+      const icons = {
+        success: 'check-circle',
+        error: 'alert-circle',
+        warning: 'alert-triangle',
+        info: 'info'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg text-xs font-bold fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Sistema de Confirmación Modal
+    function openConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+      cancelBtn.onclick = cleanup;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLogos();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
