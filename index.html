@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -6,7 +7,10 @@
   <meta name="theme-color" content="#0A2E5C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="IPS Control Comercial" />
+  <meta name="apple-mobile-web-app-title" content="IPS Comercial" />
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="" />
+  <link id="dynamic-manifest" rel="manifest" href="" />
   <title>IPS Home and Health - Control Comercial Semanal</title>
 
   <!-- Tailwind CSS -->
@@ -22,6 +26,10 @@
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Firebase SDK Compat v10 (App + Realtime Database para sincronización instantánea) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
     tailwind.config = {
@@ -253,6 +261,11 @@
               <span id="current-role-label">Perfil</span>
             </span>
           </div>
+          <!-- Indicador de Estado de Sincronización en Tiempo Real -->
+          <button onclick="openModal('settings-modal')" id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" title="Configurar conexión en tiempo real">
+            <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="sync-status-text">Modo Local</span>
+          </button>
         </div>
 
         <!-- Acciones Globales -->
@@ -262,9 +275,9 @@
             <span class="hidden md:inline">App Móvil / GitHub</span>
           </button>
 
-          <button onclick="openModal('settings-modal')" title="Configuración de Logo, PIN y Ciudades" class="p-2.5 rounded-xl text-slate-600 hover:text-ips-navy hover:bg-slate-100 transition flex items-center gap-1.5 text-xs font-semibold">
-            <i data-lucide="settings" class="w-4 h-4"></i>
-            <span class="hidden md:inline">Ajustes</span>
+          <button onclick="openModal('settings-modal')" title="Configuración de Nube Firebase, Logo y PIN" class="p-2.5 rounded-xl text-slate-600 hover:text-ips-navy hover:bg-slate-100 transition flex items-center gap-1.5 text-xs font-semibold">
+            <i data-lucide="cloud-cog" class="w-4 h-4 text-ips-blue"></i>
+            <span class="hidden md:inline">Nube / Ajustes</span>
           </button>
 
           <button onclick="logout()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 text-xs font-bold transition flex items-center gap-1.5">
@@ -353,10 +366,45 @@
 
       <div class="space-y-6 max-h-[70vh] overflow-y-auto pr-1">
         
+        <!-- 0. Conexión en Tiempo Real con Firebase -->
+        <div class="bg-gradient-to-br from-sky-50 to-indigo-50/70 rounded-2xl p-4 border border-sky-200">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy flex items-center gap-1.5">
+              <i data-lucide="wifi" class="w-4 h-4 text-ips-blue"></i>
+              1. Sincronización en Tiempo Real (Firebase)
+            </h4>
+            <span id="modal-fb-status" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">Desconectado</span>
+          </div>
+          <p class="text-xs text-slate-600 mb-3">
+            Pega aquí el bloque <code class="bg-white px-1 rounded font-mono">firebaseConfig</code> de tu proyecto en Firebase Realtime Database. Una vez conectado, podrás generar un <strong>Enlace Mágico</strong> para que tus asesores entren conectados automáticamente.
+          </p>
+          <textarea id="fb-config-input" rows="4" placeholder='Pega aquí tu firebaseConfig (ej: { apiKey: "...", databaseURL: "https://...-default-rtdb.firebaseio.com", projectId: "..." })' class="w-full rounded-xl border border-slate-300 bg-white p-2.5 text-[11px] font-mono focus:outline-none focus:border-ips-blue mb-2.5"></textarea>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="saveFirebaseConfigFromInput()" class="px-4 py-2 rounded-xl bg-ips-navy hover:bg-ips-blue text-white text-xs font-bold transition flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-ips-cyan"></i> Conectar Nube
+            </button>
+            <button onclick="copyMagicShareLink()" id="btn-magic-link" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i> Copiar Enlace Mágico para Asesores
+            </button>
+            <button onclick="disconnectFirebase()" class="px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-100/70 transition">
+              Desconectar
+            </button>
+          </div>
+          <details class="mt-3 text-[11px] text-slate-600">
+            <summary class="font-bold text-ips-navy cursor-pointer hover:underline">¿Cómo obtener gratis mi código de Firebase en 2 minutos?</summary>
+            <ol class="list-decimal list-inside space-y-1 mt-2 bg-white/80 p-3 rounded-xl border border-sky-100">
+              <li>Entra a <strong>console.firebase.google.com</strong> con tu cuenta Google y crea un proyecto (ej. <em>ips-home-health</em>).</li>
+              <li>En el menú izquierdo ve a <strong>Compilación → Realtime Database</strong> → <strong>Crear base de datos</strong> → selecciona <strong>Modo de prueba</strong> y dale a Habilitar.</li>
+              <li>Ve a la rueda de <strong>Configuración del proyecto</strong> (arriba a la izquierda) → baja a <em>Tus apps</em> → clic en el ícono Web (<strong>&lt;/&gt;</strong>), registra la app y copia el bloque <code>const firebaseConfig = { ... };</code>.</li>
+              <li>Pégalo en el cuadro de arriba, pulsa <strong>Conectar Nube</strong> y envía el <strong>Enlace Mágico</strong> a tus asesores por WhatsApp.</li>
+            </ol>
+          </details>
+        </div>
+
         <!-- 1. Logo Institucional -->
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy mb-2">1. Logotipo IPS Home and Health</h4>
-          <p class="text-xs text-slate-500 mb-3">Por defecto se muestra el logotipo vectorial oficial de alta nitidez. Puedes subir una imagen personalizada si lo deseas.</p>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy mb-2">2. Logotipo e Ícono de App Móvil</h4>
+          <p class="text-xs text-slate-500 mb-3">El logotipo oficial de IPS Home and Health ya está configurado automáticamente como ícono/miniatura al instalar la app en el celular.</p>
           <div class="flex flex-wrap items-center gap-3">
             <label class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:border-ips-blue text-xs font-bold text-ips-navy cursor-pointer shadow-2xs transition">
               <span>Subir imagen de Logo</span>
@@ -370,8 +418,8 @@
 
         <!-- 2. Seguridad PIN Opcional -->
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy mb-2">2. PIN de Acceso por Perfil (Opcional)</h4>
-          <p class="text-xs text-slate-500 mb-3">Deja en blanco para acceso rápido de 1 toque en el celular, o asigna 4 dígitos para proteger el perfil.</p>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy mb-2">3. PIN de Acceso por Perfil (Opcional)</h4>
+          <p class="text-xs text-slate-500 mb-3">Deja en blanco para acceso rápido de 1 toque en el celular, o asigna 4 dígitos para proteger el perfil (ej. PIN solo para Director Comercial).</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">PIN Ecografías</label>
@@ -393,7 +441,7 @@
 
         <!-- 3. Respaldo Total -->
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy mb-2">3. Respaldo y Restauración de Base de Datos</h4>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy mb-2">4. Respaldo y Restauración de Base de Datos</h4>
           <div class="flex flex-wrap gap-2">
             <button onclick="exportFullBackup()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-ips-navy hover:bg-slate-100 flex items-center gap-1.5">
               <i data-lucide="download" class="w-3.5 h-3.5"></i> Descargar Respaldo Completo
@@ -440,9 +488,9 @@
         </div>
 
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-emerald-950">
-          <p class="font-bold mb-1">Paso 2: Instalar en el Celular (como App Nativa)</p>
+          <p class="font-bold mb-1">Paso 2: Instalar en el Celular (con el Logo Oficial de la IPS)</p>
           <ul class="list-disc list-inside space-y-1 text-slate-700">
-            <li><strong>En Android (Chrome):</strong> Abre el enlace → Toca los 3 puntos arriba a la derecha → <em>"Instalar aplicación"</em> o <em>"Añadir a pantalla de inicio"</em>.</li>
+            <li><strong>En Android (Chrome):</strong> Abre el enlace → Toca los 3 puntos arriba a la derecha → <em>"Instalar aplicación"</em> o <em>"Añadir a pantalla de inicio"</em>. Aparecerá con el ícono cuadrado blanco y azul marino de <strong>IPS Home and Health</strong>.</li>
             <li><strong>En iPhone (Safari):</strong> Abre el enlace → Toca el botón <em>Compartir</em> (cuadro con flecha) → <em>"Agregar a inicio"</em>.</li>
           </ul>
         </div>
@@ -554,14 +602,278 @@
     };
 
     const STORAGE_KEY = 'ips_home_health_comercial_v1';
+    const FB_CONFIG_STORAGE_KEY = 'ips_home_health_fb_config_v1';
     let appState = loadState();
     let currentUser = null; // 'ecografias' | 'canencio' | 'director'
     let activeTab = 'report'; // 'report' | 'stats' | 'history' | 'consolidated'
     let pendingPinProfile = null;
     let chartInstances = {};
 
+    // Variables de Firebase Realtime Database
+    let fbDb = null;
+    let fbConnected = false;
+    let isRemoteUpdate = false;
+    let saveDebounceTimer = null;
+
     // =========================================================================
-    // 3. PERSISTENCIA EN LOCALSTORAGE
+    // 2B. GENERADOR DE ÍCONO / MINIATURA OFICIAL PWA (512x512 PNG + MANIFEST)
+    // =========================================================================
+    function generateAppIconAndManifest() {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Fondo blanco limpio con esquinas redondeadas suaves y marco azul marino
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, size, size);
+
+        // Borde institucional sutil
+        ctx.strokeStyle = '#0A2E5C';
+        ctx.lineWidth = 18;
+        ctx.strokeRect(9, 9, size - 18, size - 18);
+
+        // Dibujar el SVG oficial escalado y centrado dentro del ícono cuadrado
+        const iconSvg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="460" height="215" viewBox="0 0 540 245">
+            <text x="195" y="64" font-family="Arial Black, sans-serif" font-weight="900" font-size="48" fill="#0A2E5C" letter-spacing="1">IPS</text>
+            <text x="86" y="138" font-family="Arial Black, sans-serif" font-weight="900" font-size="78" fill="#0A2E5C" letter-spacing="-1.5">HOME</text>
+            <text x="95" y="189" font-family="Arial Black, sans-serif" font-weight="900" font-size="31" fill="#0A2E5C" letter-spacing="0.5">AND HEALTH</text>
+            <text x="92" y="220" font-family="Arial Black, sans-serif" font-weight="900" font-size="27" fill="#0A2E5C" letter-spacing="0.5">SALUD EN CASA</text>
+            <circle cx="48" cy="156" r="24" fill="none" stroke="#0A2E5C" stroke-width="11"/>
+            <path d="M 72 156 L 355 156 L 365 215 L 392 65 L 412 156 L 434 156 L 446 198 L 460 156 L 472 156 Q 484 156 484 142 L 484 102" fill="none" stroke="#0A2E5C" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 466 26 C 442 26 436 42 440 68 C 444 92 462 104 484 104 C 506 104 524 92 528 68 C 532 42 526 26 502 26" fill="none" stroke="#0A2E5C" stroke-width="10.5" stroke-linecap="round"/>
+            <ellipse cx="465" cy="26" rx="10" ry="6" fill="#0A2E5C"/>
+            <ellipse cx="503" cy="26" rx="10" ry="6" fill="#0A2E5C"/>
+          </svg>
+        `;
+
+        const img = new Image();
+        const svgBlob = new Blob([iconSvg], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+
+        img.onload = function () {
+          // Centrar verticalmente el logo en el lienzo de 512x512
+          ctx.drawImage(img, 26, 148, 460, 215);
+          URL.revokeObjectURL(url);
+
+          const pngDataUrl = canvas.toDataURL('image/png');
+
+          // Asignar como Favicon y Apple Touch Icon (miniatura en iPhone y Android)
+          const fav = document.getElementById('dynamic-favicon');
+          const apple = document.getElementById('dynamic-apple-icon');
+          if (fav) fav.href = pngDataUrl;
+          if (apple) apple.href = pngDataUrl;
+
+          // Generar Manifest PWA dinámico con este ícono incrustado
+          const manifestObj = {
+            name: 'IPS Home and Health - Control Comercial',
+            short_name: 'IPS Comercial',
+            start_url: window.location.href,
+            display: 'standalone',
+            background_color: '#FFFFFF',
+            theme_color: '#0A2E5C',
+            orientation: 'portrait',
+            icons: [
+              { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+              { src: pngDataUrl, sizes: '192x192', type: 'image/png' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+          const manifestLink = document.getElementById('dynamic-manifest');
+          if (manifestLink) manifestLink.href = manifestUrl;
+        };
+        img.src = url;
+      } catch (e) {
+        console.warn('No se pudo generar ícono dinámico:', e);
+      }
+    }
+
+    // =========================================================================
+    // 2C. SINCRONIZACIÓN EN TIEMPO REAL CON FIREBASE REALTIME DATABASE
+    // =========================================================================
+    function checkMagicUrlParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const fbParam = params.get('fb');
+        if (fbParam) {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(fbParam))));
+          if (decoded && decoded.apiKey && decoded.databaseURL) {
+            localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(decoded));
+            // Limpiar el parámetro largo de la barra de direcciones manteniendo la URL limpia
+            const cleanUrl = window.location.origin + window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+            showToast('¡Conexión en tiempo real activada automáticamente!', 'success');
+          }
+        }
+      } catch (e) {
+        console.warn('Parámetro de enlace mágico inválido:', e);
+      }
+    }
+
+    function initFirebaseSync() {
+      const savedCfgRaw = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+      if (!savedCfgRaw) {
+        updateSyncStatusUI(false);
+        return;
+      }
+
+      try {
+        const cfg = JSON.parse(savedCfgRaw);
+        if (!cfg.apiKey || !cfg.databaseURL) {
+          updateSyncStatusUI(false);
+          return;
+        }
+
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        fbDb = firebase.database();
+
+        // Escuchar estado de conexión de Firebase
+        fbDb.ref('.info/connected').on('value', (snap) => {
+          fbConnected = snap.val() === true;
+          updateSyncStatusUI(fbConnected);
+        });
+
+        // Escuchar cambios en tiempo real de toda la aplicación
+        const rootRef = fbDb.ref('ips_control_comercial');
+        rootRef.on('value', (snapshot) => {
+          const remoteData = snapshot.val();
+          if (remoteData) {
+            isRemoteUpdate = true;
+            appState = {
+              ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+              ...remoteData,
+              pins: { ...DEFAULT_STATE.pins, ...(remoteData.pins || {}) },
+              lines: {
+                ecografias: {
+                  ...DEFAULT_STATE.lines.ecografias,
+                  ...(remoteData.lines?.ecografias || {}),
+                  cities: remoteData.lines?.ecografias?.cities || DEFAULT_STATE.lines.ecografias.cities
+                },
+                canencio: {
+                  ...DEFAULT_STATE.lines.canencio,
+                  ...(remoteData.lines?.canencio || {}),
+                  cities: remoteData.lines?.canencio?.cities || DEFAULT_STATE.lines.canencio.cities
+                }
+              },
+              history: remoteData.history || []
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            renderLogos();
+
+            // Si el usuario tiene una vista abierta y NO está escribiendo dentro de un input numérico activo, refrescar
+            const activeEl = document.activeElement;
+            const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+            if (currentUser && !isTyping) {
+              renderMainView();
+            }
+            isRemoteUpdate = false;
+          } else {
+            // Primera vez que se conecta: subir el estado inicial a Firebase
+            pushStateToFirebase();
+          }
+        });
+      } catch (err) {
+        console.error('Error conectando Firebase:', err);
+        updateSyncStatusUI(false);
+        showToast('Error al conectar con Firebase. Revisa tu configuración.', 'error');
+      }
+    }
+
+    function pushStateToFirebase() {
+      if (!fbDb || isRemoteUpdate) return;
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => {
+        fbDb.ref('ips_control_comercial').set(appState).catch(err => {
+          console.error('Error sincronizando con Firebase:', err);
+        });
+      }, 250);
+    }
+
+    function updateSyncStatusUI(isOnline) {
+      const badge = document.getElementById('sync-status-badge');
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      const modalStatus = document.getElementById('modal-fb-status');
+
+      if (isOnline) {
+        if (badge) badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        if (text) text.textContent = 'En vivo';
+        if (modalStatus) {
+          modalStatus.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
+          modalStatus.textContent = 'Conectado en Tiempo Real';
+        }
+      } else {
+        if (badge) badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        if (text) text.textContent = 'Modo Local';
+        if (modalStatus) {
+          modalStatus.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
+          modalStatus.textContent = 'Modo Local (Sin nube)';
+        }
+      }
+    }
+
+    function parseFirebaseConfigText(rawText) {
+      // Permite pegar tanto JSON puro como el bloque JS "const firebaseConfig = { apiKey: ... };"
+      const startIdx = rawText.indexOf('{');
+      const endIdx = rawText.lastIndexOf('}');
+      if (startIdx === -1 || endIdx === -1) throw new Error('Formato no válido');
+      let objStr = rawText.slice(startIdx, endIdx + 1);
+      // Convertir claves sin comillas (ej. apiKey: "...") a JSON válido ("apiKey": "...")
+      objStr = objStr
+        .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
+        .replace(/'/g, '"')
+        .replace(/,\s*}/g, '}');
+      return JSON.parse(objStr);
+    }
+
+    function saveFirebaseConfigFromInput() {
+      const raw = document.getElementById('fb-config-input').value.trim();
+      if (!raw) {
+        showToast('Pega primero el bloque de configuración de Firebase.', 'warning');
+        return;
+      }
+      try {
+        const parsed = parseFirebaseConfigText(raw);
+        if (!parsed.apiKey || !parsed.databaseURL) {
+          showToast('Falta "apiKey" o "databaseURL" en la configuración.', 'error');
+          return;
+        }
+        localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
+        showToast('Configuración guardada. Conectando en tiempo real...', 'success');
+        setTimeout(() => window.location.reload(), 700);
+      } catch (e) {
+        showToast('No se pudo interpretar el código. Asegúrate de copiar desde { hasta }.', 'error');
+      }
+    }
+
+    function copyMagicShareLink() {
+      const savedCfgRaw = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+      if (!savedCfgRaw) {
+        showToast('Primero conecta tu configuración de Firebase arriba.', 'warning');
+        return;
+      }
+      const encoded = btoa(unescape(encodeURIComponent(savedCfgRaw)));
+      const baseUrl = window.location.origin + window.location.pathname;
+      const magicUrl = `${baseUrl}?fb=${encoded}`;
+      copyToClipboard(magicUrl, '¡Enlace Mágico copiado! Envíalo por WhatsApp a tus asesores para que entren conectados.');
+    }
+
+    function disconnectFirebase() {
+      localStorage.removeItem(FB_CONFIG_STORAGE_KEY);
+      showToast('Desconectado de la nube. Volviendo a Modo Local.', 'info');
+      setTimeout(() => window.location.reload(), 600);
+    }
+
+    // =========================================================================
+    // 3. PERSISTENCIA EN LOCALSTORAGE + SINCRONIZACIÓN FIREBASE
     // =========================================================================
     function loadState() {
       try {
@@ -586,6 +898,7 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        pushStateToFirebase();
       } catch (e) {
         showToast('Error guardando en memoria local', 'error');
       }
@@ -1850,6 +2163,9 @@
         document.getElementById('set-pin-ecografias').value = appState.pins.ecografias || '';
         document.getElementById('set-pin-canencio').value = appState.pins.canencio || '';
         document.getElementById('set-pin-director').value = appState.pins.director || '';
+        const savedFb = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+        document.getElementById('fb-config-input').value = savedFb ? JSON.stringify(JSON.parse(savedFb), null, 2) : '';
+        updateSyncStatusUI(fbConnected);
       }
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1999,9 +2315,13 @@
 
     // Inicialización al cargar la página
     window.addEventListener('DOMContentLoaded', () => {
+      generateAppIconAndManifest();
+      checkMagicUrlParam();
       renderLogos();
+      initFirebaseSync();
       lucide.createIcons();
     });
   </script>
 </body>
 </html>
+```
