@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ips-home-control-v1';
+const CACHE_NAME = 'ips-home-control-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
