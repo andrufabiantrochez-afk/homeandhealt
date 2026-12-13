@@ -5,21 +5,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#0A2E5C" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="IPS Comercial" />
-  <link id="dynamic-favicon" rel="icon" type="image/png" href="" />
-  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="" />
-  <link id="dynamic-manifest" rel="manifest" href="" />
+  <meta name="apple-mobile-web-app-title" content="Control IPS" />
+  <link rel="manifest" href="./manifest.json" />
+  <link id="dynamic-favicon" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="192x192" href="./apple-touch-icon.png" />
+  <link id="dynamic-manifest" rel="manifest" href="./manifest.json" />
   <title>IPS Home and Health - Control Comercial Semanal</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
+
   <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <!-- Chart.js para Estadísticas -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -60,7 +62,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Animaciones suaves */
     .fade-in {
       animation: fadeIn 0.25s ease-out forwards;
     }
@@ -70,7 +71,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Scrollbar limpio */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -86,7 +86,6 @@
       background: #94A3B8;
     }
 
-    /* Inputs numéricos limpios */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       opacity: 1;
@@ -95,7 +94,7 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-ips-cyan selection:text-white">
 
-  <!-- TOAST / NOTIFICACIÓN FLOTANTE (Reemplazo seguro de alert/confirm) -->
+  <!-- TOAST / NOTIFICACIÓN FLOTANTE -->
   <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
@@ -120,12 +119,10 @@
   <!-- ===================================================================== -->
   <section id="login-screen" class="min-h-screen flex flex-col justify-between p-4 sm:p-8 bg-gradient-to-br from-[#F4F7FB] via-white to-[#E6F0FA]">
     <div class="max-w-4xl w-full mx-auto my-auto py-6">
-      
+
       <!-- Header con Logo IPS Home and Health -->
       <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg shadow-ips-navy/5 border border-slate-100 text-center mb-8">
-        <div id="login-logo-container" class="flex justify-center mb-4">
-          <!-- El SVG oficial de IPS Home and Health se inyecta aquí -->
-        </div>
+        <div id="login-logo-container" class="flex justify-center mb-4"></div>
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-ips-navy/5 text-ips-navy text-xs font-bold tracking-wide uppercase mb-2">
           <span class="w-2 h-2 rounded-full bg-ips-cyan animate-pulse"></span>
           Sistema de Control Comercial Semanal
@@ -137,7 +134,7 @@
 
       <!-- Tarjetas de Selección de Usuario -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-        
+
         <!-- Usuario 1: Ecografías -->
         <button onclick="selectProfile('ecografias')" class="group text-left bg-white hover:bg-ips-navy rounded-3xl p-6 shadow-md hover:shadow-xl border-2 border-transparent hover:border-ips-cyan transition-all duration-300 flex flex-col justify-between">
           <div>
@@ -201,7 +198,7 @@
 
       </div>
 
-      <!-- Modal/Caja de PIN opcional -->
+      <!-- Caja de PIN opcional -->
       <div id="pin-box" class="hidden mt-6 max-w-md mx-auto bg-white rounded-2xl p-6 shadow-xl border border-slate-200 fade-in">
         <div class="flex items-center justify-between mb-3">
           <h3 class="font-bold text-ips-navy flex items-center gap-2">
@@ -246,11 +243,11 @@
   <!-- PANTALLA 2: APLICACIÓN PRINCIPAL (WORKSPACE)                          -->
   <!-- ===================================================================== -->
   <div id="app-shell" class="hidden min-h-screen flex-col pb-20 md:pb-8">
-    
+
     <!-- TOP NAVBAR -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        
+
         <!-- Logo Compacto -->
         <div class="flex items-center gap-3">
           <div id="header-logo-container" class="h-10 flex items-center"></div>
@@ -289,21 +286,17 @@
 
       <!-- Barra de Navegación Secundaria (Tabs) -->
       <div class="bg-slate-50/80 border-t border-slate-200/70">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto py-1.5 no-scrollbar" id="nav-tabs">
-          <!-- Se renderiza dinámicamente según el rol -->
-        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto py-1.5 no-scrollbar" id="nav-tabs"></div>
       </div>
     </header>
 
     <!-- CONTENIDO PRINCIPAL DINÁMICO -->
-    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 fade-in">
-      <!-- Vistas inyectadas por JS -->
-    </main>
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 fade-in"></main>
 
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: IMPORTAR REPORTE JSON (PARA CONSOLIDAR DATOS DE ASESORES)      -->
+  <!-- MODAL: IMPORTAR REPORTE JSON                                          -->
   <!-- ===================================================================== -->
   <div id="import-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 fade-in">
@@ -345,7 +338,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: CONFIGURACIÓN (LOGO, PIN DE SEGURIDAD, GESTIÓN DE CIUDADES)    -->
+  <!-- MODAL: CONFIGURACIÓN (NUBE FIREBASE, LOGO, PIN, RESPALDO)            -->
   <!-- ===================================================================== -->
   <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-100 my-8 fade-in">
@@ -356,7 +349,7 @@
           </div>
           <div>
             <h3 class="font-bold text-ips-navy text-lg">Configuración del Sistema</h3>
-            <p class="text-xs text-slate-500">Personaliza el logo institucional, seguridad y ciudades</p>
+            <p class="text-xs text-slate-500">Nube en tiempo real, logotipo, seguridad y respaldos</p>
           </div>
         </div>
         <button onclick="closeModal('settings-modal')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
@@ -365,8 +358,8 @@
       </div>
 
       <div class="space-y-6 max-h-[70vh] overflow-y-auto pr-1">
-        
-        <!-- 0. Conexión en Tiempo Real con Firebase -->
+
+        <!-- 1. Conexión en Tiempo Real con Firebase -->
         <div class="bg-gradient-to-br from-sky-50 to-indigo-50/70 rounded-2xl p-4 border border-sky-200">
           <div class="flex items-center justify-between mb-2">
             <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy flex items-center gap-1.5">
@@ -390,21 +383,12 @@
               Desconectar
             </button>
           </div>
-          <details class="mt-3 text-[11px] text-slate-600">
-            <summary class="font-bold text-ips-navy cursor-pointer hover:underline">¿Cómo obtener gratis mi código de Firebase en 2 minutos?</summary>
-            <ol class="list-decimal list-inside space-y-1 mt-2 bg-white/80 p-3 rounded-xl border border-sky-100">
-              <li>Entra a <strong>console.firebase.google.com</strong> con tu cuenta Google y crea un proyecto (ej. <em>ips-home-health</em>).</li>
-              <li>En el menú izquierdo ve a <strong>Compilación → Realtime Database</strong> → <strong>Crear base de datos</strong> → selecciona <strong>Modo de prueba</strong> y dale a Habilitar.</li>
-              <li>Ve a la rueda de <strong>Configuración del proyecto</strong> (arriba a la izquierda) → baja a <em>Tus apps</em> → clic en el ícono Web (<strong>&lt;/&gt;</strong>), registra la app y copia el bloque <code>const firebaseConfig = { ... };</code>.</li>
-              <li>Pégalo en el cuadro de arriba, pulsa <strong>Conectar Nube</strong> y envía el <strong>Enlace Mágico</strong> a tus asesores por WhatsApp.</li>
-            </ol>
-          </details>
         </div>
 
-        <!-- 1. Logo Institucional -->
+        <!-- 2. Logo Institucional -->
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy mb-2">2. Logotipo e Ícono de App Móvil</h4>
-          <p class="text-xs text-slate-500 mb-3">El logotipo oficial de IPS Home and Health ya está configurado automáticamente como ícono/miniatura al instalar la app en el celular.</p>
+          <p class="text-xs text-slate-500 mb-3">Usa <code class="bg-white px-1 rounded">./manifest.json</code>, <code class="bg-white px-1 rounded">./icon-192.png</code> y <code class="bg-white px-1 rounded">./apple-touch-icon.png</code> en la raíz de tu repositorio, o sube un logo personalizado.</p>
           <div class="flex flex-wrap items-center gap-3">
             <label class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:border-ips-blue text-xs font-bold text-ips-navy cursor-pointer shadow-2xs transition">
               <span>Subir imagen de Logo</span>
@@ -416,10 +400,10 @@
           </div>
         </div>
 
-        <!-- 2. Seguridad PIN Opcional -->
+        <!-- 3. Seguridad PIN Opcional -->
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy mb-2">3. PIN de Acceso por Perfil (Opcional)</h4>
-          <p class="text-xs text-slate-500 mb-3">Deja en blanco para acceso rápido de 1 toque en el celular, o asigna 4 dígitos para proteger el perfil (ej. PIN solo para Director Comercial).</p>
+          <p class="text-xs text-slate-500 mb-3">Deja en blanco para acceso rápido o asigna 4 dígitos para proteger el perfil.</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">PIN Ecografías</label>
@@ -439,9 +423,9 @@
           </button>
         </div>
 
-        <!-- 3. Respaldo Total -->
+        <!-- 4. Respaldo Total -->
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy mb-2">4. Respaldo y Restauración de Base de Datos</h4>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-ips-navy mb-2">4. Respaldo y Restauración</h4>
           <div class="flex flex-wrap gap-2">
             <button onclick="exportFullBackup()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-ips-navy hover:bg-slate-100 flex items-center gap-1.5">
               <i data-lucide="download" class="w-3.5 h-3.5"></i> Descargar Respaldo Completo
@@ -468,7 +452,7 @@
           </div>
           <div>
             <h3 class="font-bold text-ips-navy text-lg">Publicar en GitHub e Instalar en Móvil</h3>
-            <p class="text-xs text-slate-500">Convierte esta web en una App instalable en Android y iPhone</p>
+            <p class="text-xs text-slate-500">Requiere index.html, manifest.json, sw.js, icon-192.png y apple-touch-icon.png</p>
           </div>
         </div>
         <button onclick="closeModal('pwa-modal')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
@@ -478,36 +462,31 @@
 
       <div class="space-y-4 max-h-[70vh] overflow-y-auto pr-1 text-xs text-slate-600">
         <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 text-ips-navy">
-          <p class="font-bold mb-1">Paso 1: Subir a GitHub Pages</p>
+          <p class="font-bold mb-1">Archivos en la raíz de GitHub Pages</p>
           <ol class="list-decimal list-inside space-y-1 text-slate-700">
-            <li>Crea un repositorio nuevo en tu cuenta de GitHub (ej. <code class="bg-white px-1.5 py-0.5 rounded font-mono">ips-control-comercial</code>).</li>
-            <li>Sube este archivo guardado como <code class="bg-white px-1.5 py-0.5 rounded font-mono font-bold">index.html</code>.</li>
-            <li>Ve a <strong>Settings → Pages</strong>, selecciona la rama <code class="bg-white px-1.5 py-0.5 rounded font-mono">main</code> y guarda.</li>
-            <li>¡Listo! GitHub te dará un enlace <code class="bg-white px-1.5 py-0.5 rounded font-mono">https://tuusuario.github.io/ips-control-comercial/</code> para compartir con tus asesores.</li>
+            <li>Sube este <code class="bg-white px-1.5 py-0.5 rounded font-mono font-bold">index.html</code> a la raíz de tu repositorio.</li>
+            <li>Asegúrate de tener también <code class="bg-white px-1.5 py-0.5 rounded font-mono">manifest.json</code>, <code class="bg-white px-1.5 py-0.5 rounded font-mono">sw.js</code>, <code class="bg-white px-1.5 py-0.5 rounded font-mono">icon-192.png</code> y <code class="bg-white px-1.5 py-0.5 rounded font-mono">apple-touch-icon.png</code>.</li>
+            <li>Abre tu URL en Google Chrome y selecciona <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong>.</li>
           </ol>
-        </div>
-
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-emerald-950">
-          <p class="font-bold mb-1">Paso 2: Instalar en el Celular (con el Logo Oficial de la IPS)</p>
-          <ul class="list-disc list-inside space-y-1 text-slate-700">
-            <li><strong>En Android (Chrome):</strong> Abre el enlace → Toca los 3 puntos arriba a la derecha → <em>"Instalar aplicación"</em> o <em>"Añadir a pantalla de inicio"</em>. Aparecerá con el ícono cuadrado blanco y azul marino de <strong>IPS Home and Health</strong>.</li>
-            <li><strong>En iPhone (Safari):</strong> Abre el enlace → Toca el botón <em>Compartir</em> (cuadro con flecha) → <em>"Agregar a inicio"</em>.</li>
-          </ul>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1">
-            <span class="font-bold text-ips-navy">Opcional: Archivo <code>manifest.json</code> (si deseas ícono PWA avanzado)</span>
+            <span class="font-bold text-ips-navy">Contenido de <code>manifest.json</code></span>
             <button onclick="copyManifestCode()" class="px-3 py-1 rounded-lg bg-ips-navy text-white font-semibold hover:bg-ips-blue transition">Copiar manifest.json</button>
           </div>
           <pre id="manifest-code-block" class="bg-slate-900 text-slate-100 p-3 rounded-xl font-mono text-[11px] overflow-x-auto">{
   "name": "IPS Home and Health - Control Comercial",
-  "short_name": "IPS Comercial",
-  "start_url": "./index.html",
+  "short_name": "Control IPS",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#F4F7FB",
+  "background_color": "#0A2E5C",
   "theme_color": "#0A2E5C",
-  "orientation": "portrait"
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
 }</pre>
         </div>
       </div>
@@ -518,43 +497,22 @@
   <!-- LÓGICA DE LA APLICACIÓN (JAVASCRIPT)                                  -->
   <!-- ===================================================================== -->
   <script>
-    // =========================================================================
-    // 1. LOGOTIPO OFICIAL SVG DE IPS HOME AND HEALTH SALUD EN CASA
-    // =========================================================================
     const OFFICIAL_LOGO_SVG = `
       <svg viewBox="0 0 540 245" class="w-full h-full max-h-24 select-none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IPS Home and Health Salud en Casa">
-        <!-- Texto superior: IPS -->
         <text x="195" y="64" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="48" fill="#0A2E5C" letter-spacing="1">IPS</text>
-        
-        <!-- Texto central grande: HOME -->
         <text x="86" y="138" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="78" fill="#0A2E5C" letter-spacing="-1.5">HOME</text>
-        
-        <!-- Texto inferior 1: AND HEALTH -->
         <text x="95" y="189" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="31" fill="#0A2E5C" letter-spacing="0.5">AND HEALTH</text>
-        
-        <!-- Texto inferior 2: SALUD EN CASA -->
         <text x="92" y="220" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="27" fill="#0A2E5C" letter-spacing="0.5">SALUD EN CASA</text>
-        
-        <!-- Círculo izquierdo del estetoscopio (campana) -->
         <circle cx="48" cy="156" r="24" fill="none" stroke="#0A2E5C" stroke-width="11"/>
-        
-        <!-- Línea horizontal + Pulso ECG + Tubo hacia estetoscopio -->
-        <path d="M 72 156 L 355 156 L 365 215 L 392 65 L 412 156 L 434 156 L 446 198 L 460 156 L 472 156 Q 484 156 484 142 L 484 102" 
+        <path d="M 72 156 L 355 156 L 365 215 L 392 65 L 412 156 L 434 156 L 446 198 L 460 156 L 472 156 Q 484 156 484 142 L 484 102"
               fill="none" stroke="#0A2E5C" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
-        
-        <!-- Arco auricular del estetoscopio derecho -->
-        <path d="M 466 26 C 442 26 436 42 440 68 C 444 92 462 104 484 104 C 506 104 524 92 528 68 C 532 42 526 26 502 26" 
+        <path d="M 466 26 C 442 26 436 42 440 68 C 444 92 462 104 484 104 C 506 104 524 92 528 68 C 532 42 526 26 502 26"
               fill="none" stroke="#0A2E5C" stroke-width="10.5" stroke-linecap="round"/>
-        
-        <!-- Olivas superiores del estetoscopio -->
         <ellipse cx="465" cy="26" rx="10" ry="6" fill="#0A2E5C"/>
         <ellipse cx="503" cy="26" rx="10" ry="6" fill="#0A2E5C"/>
       </svg>
     `;
 
-    // =========================================================================
-    // 2. DATOS INICIALES PRECARGADOS (EXTRAÍDOS DE LAS PIZARRAS SUBIDAS)
-    // =========================================================================
     function getFutureDateStr(daysFromNow) {
       const d = new Date();
       d.setDate(d.getDate() + daysFromNow);
@@ -604,97 +562,16 @@
     const STORAGE_KEY = 'ips_home_health_comercial_v1';
     const FB_CONFIG_STORAGE_KEY = 'ips_home_health_fb_config_v1';
     let appState = loadState();
-    let currentUser = null; // 'ecografias' | 'canencio' | 'director'
-    let activeTab = 'report'; // 'report' | 'stats' | 'history' | 'consolidated'
+    let currentUser = null;
+    let activeTab = 'report';
     let pendingPinProfile = null;
     let chartInstances = {};
 
-    // Variables de Firebase Realtime Database
     let fbDb = null;
     let fbConnected = false;
     let isRemoteUpdate = false;
     let saveDebounceTimer = null;
 
-    // =========================================================================
-    // 2B. GENERADOR DE ÍCONO / MINIATURA OFICIAL PWA (512x512 PNG + MANIFEST)
-    // =========================================================================
-    function generateAppIconAndManifest() {
-      try {
-        const size = 512;
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-
-        // Fondo blanco limpio con esquinas redondeadas suaves y marco azul marino
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, size, size);
-
-        // Borde institucional sutil
-        ctx.strokeStyle = '#0A2E5C';
-        ctx.lineWidth = 18;
-        ctx.strokeRect(9, 9, size - 18, size - 18);
-
-        // Dibujar el SVG oficial escalado y centrado dentro del ícono cuadrado
-        const iconSvg = `
-          <svg xmlns="http://www.w3.org/2000/svg" width="460" height="215" viewBox="0 0 540 245">
-            <text x="195" y="64" font-family="Arial Black, sans-serif" font-weight="900" font-size="48" fill="#0A2E5C" letter-spacing="1">IPS</text>
-            <text x="86" y="138" font-family="Arial Black, sans-serif" font-weight="900" font-size="78" fill="#0A2E5C" letter-spacing="-1.5">HOME</text>
-            <text x="95" y="189" font-family="Arial Black, sans-serif" font-weight="900" font-size="31" fill="#0A2E5C" letter-spacing="0.5">AND HEALTH</text>
-            <text x="92" y="220" font-family="Arial Black, sans-serif" font-weight="900" font-size="27" fill="#0A2E5C" letter-spacing="0.5">SALUD EN CASA</text>
-            <circle cx="48" cy="156" r="24" fill="none" stroke="#0A2E5C" stroke-width="11"/>
-            <path d="M 72 156 L 355 156 L 365 215 L 392 65 L 412 156 L 434 156 L 446 198 L 460 156 L 472 156 Q 484 156 484 142 L 484 102" fill="none" stroke="#0A2E5C" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M 466 26 C 442 26 436 42 440 68 C 444 92 462 104 484 104 C 506 104 524 92 528 68 C 532 42 526 26 502 26" fill="none" stroke="#0A2E5C" stroke-width="10.5" stroke-linecap="round"/>
-            <ellipse cx="465" cy="26" rx="10" ry="6" fill="#0A2E5C"/>
-            <ellipse cx="503" cy="26" rx="10" ry="6" fill="#0A2E5C"/>
-          </svg>
-        `;
-
-        const img = new Image();
-        const svgBlob = new Blob([iconSvg], { type: 'image/svg+xml;charset=utf-8' });
-        const url = URL.createObjectURL(svgBlob);
-
-        img.onload = function () {
-          // Centrar verticalmente el logo en el lienzo de 512x512
-          ctx.drawImage(img, 26, 148, 460, 215);
-          URL.revokeObjectURL(url);
-
-          const pngDataUrl = canvas.toDataURL('image/png');
-
-          // Asignar como Favicon y Apple Touch Icon (miniatura en iPhone y Android)
-          const fav = document.getElementById('dynamic-favicon');
-          const apple = document.getElementById('dynamic-apple-icon');
-          if (fav) fav.href = pngDataUrl;
-          if (apple) apple.href = pngDataUrl;
-
-          // Generar Manifest PWA dinámico con este ícono incrustado
-          const manifestObj = {
-            name: 'IPS Home and Health - Control Comercial',
-            short_name: 'IPS Comercial',
-            start_url: window.location.href,
-            display: 'standalone',
-            background_color: '#FFFFFF',
-            theme_color: '#0A2E5C',
-            orientation: 'portrait',
-            icons: [
-              { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
-              { src: pngDataUrl, sizes: '192x192', type: 'image/png' }
-            ]
-          };
-          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-          const manifestUrl = URL.createObjectURL(manifestBlob);
-          const manifestLink = document.getElementById('dynamic-manifest');
-          if (manifestLink) manifestLink.href = manifestUrl;
-        };
-        img.src = url;
-      } catch (e) {
-        console.warn('No se pudo generar ícono dinámico:', e);
-      }
-    }
-
-    // =========================================================================
-    // 2C. SINCRONIZACIÓN EN TIEMPO REAL CON FIREBASE REALTIME DATABASE
-    // =========================================================================
     function checkMagicUrlParam() {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -703,7 +580,6 @@
           const decoded = JSON.parse(decodeURIComponent(escape(atob(fbParam))));
           if (decoded && decoded.apiKey && decoded.databaseURL) {
             localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(decoded));
-            // Limpiar el parámetro largo de la barra de direcciones manteniendo la URL limpia
             const cleanUrl = window.location.origin + window.location.pathname;
             window.history.replaceState({}, document.title, cleanUrl);
             showToast('¡Conexión en tiempo real activada automáticamente!', 'success');
@@ -733,13 +609,11 @@
         }
         fbDb = firebase.database();
 
-        // Escuchar estado de conexión de Firebase
         fbDb.ref('.info/connected').on('value', (snap) => {
           fbConnected = snap.val() === true;
           updateSyncStatusUI(fbConnected);
         });
 
-        // Escuchar cambios en tiempo real de toda la aplicación
         const rootRef = fbDb.ref('ips_control_comercial');
         rootRef.on('value', (snapshot) => {
           const remoteData = snapshot.val();
@@ -766,7 +640,6 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             renderLogos();
 
-            // Si el usuario tiene una vista abierta y NO está escribiendo dentro de un input numérico activo, refrescar
             const activeEl = document.activeElement;
             const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
             if (currentUser && !isTyping) {
@@ -774,7 +647,6 @@
             }
             isRemoteUpdate = false;
           } else {
-            // Primera vez que se conecta: subir el estado inicial a Firebase
             pushStateToFirebase();
           }
         });
@@ -821,12 +693,10 @@
     }
 
     function parseFirebaseConfigText(rawText) {
-      // Permite pegar tanto JSON puro como el bloque JS "const firebaseConfig = { apiKey: ... };"
       const startIdx = rawText.indexOf('{');
       const endIdx = rawText.lastIndexOf('}');
       if (startIdx === -1 || endIdx === -1) throw new Error('Formato no válido');
       let objStr = rawText.slice(startIdx, endIdx + 1);
-      // Convertir claves sin comillas (ej. apiKey: "...") a JSON válido ("apiKey": "...")
       objStr = objStr
         .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
         .replace(/'/g, '"')
@@ -863,7 +733,7 @@
       const encoded = btoa(unescape(encodeURIComponent(savedCfgRaw)));
       const baseUrl = window.location.origin + window.location.pathname;
       const magicUrl = `${baseUrl}?fb=${encoded}`;
-      copyToClipboard(magicUrl, '¡Enlace Mágico copiado! Envíalo por WhatsApp a tus asesores para que entren conectados.');
+      copyToClipboard(magicUrl, '¡Enlace Mágico copiado! Envíalo por WhatsApp a tus asesores.');
     }
 
     function disconnectFirebase() {
@@ -872,15 +742,11 @@
       setTimeout(() => window.location.reload(), 600);
     }
 
-    // =========================================================================
-    // 3. PERSISTENCIA EN LOCALSTORAGE + SINCRONIZACIÓN FIREBASE
-    // =========================================================================
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
         const parsed = JSON.parse(raw);
-        // Mezcla segura por si faltan propiedades
         return {
           ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
           ...parsed,
@@ -904,9 +770,6 @@
       }
     }
 
-    // =========================================================================
-    // 4. LÓGICA DE NEGOCIO: CÁLCULOS DE DÍAS, PORCENTAJE Y CALIFICACIÓN
-    // =========================================================================
     function calculateDaysRemaining(dateStr, manualDays) {
       if (manualDays !== null && manualDays !== '' && !isNaN(Number(manualDays))) {
         return Number(manualDays);
@@ -918,90 +781,33 @@
       if (!y || !m || !d) return null;
       const target = new Date(y, m - 1, d);
       target.setHours(0, 0, 0, 0);
-      const diffTime = target.getTime() - today.getTime();
-      return Math.round(diffTime / (1000 * 60 * 60 * 24));
+      return Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
     }
 
     function calculatePercentage(leads, closed) {
       const l = Number(leads) || 0;
       const c = Number(closed) || 0;
       if (l <= 0) return 0;
-      return Math.round((c / l) * 1000) / 10; // 1 decimal si aplica
+      return Math.round((c / l) * 1000) / 10;
     }
 
-    /**
-     * Tabla de calificación exacta según imagen subida:
-     * 10% - 20% = BAJA
-     * 20% - 30% = ACEPTABLE
-     * 30% - 40% = BUENA
-     * 40% - 50% = MUY BUENA
-     * 50% - 100% = EXCELENTE
-     */
     function getRatingInfo(pct) {
       if (pct >= 50) {
-        return {
-          label: 'EXCELENTE',
-          bg: 'bg-emerald-600',
-          text: 'text-white',
-          softBg: 'bg-emerald-50',
-          softText: 'text-emerald-800',
-          border: 'border-emerald-300',
-          hex: '#059669'
-        };
+        return { label: 'EXCELENTE', bg: 'bg-emerald-600', text: 'text-white', hex: '#059669' };
       }
       if (pct >= 40) {
-        return {
-          label: 'MUY BUENA',
-          bg: 'bg-emerald-500',
-          text: 'text-white',
-          softBg: 'bg-emerald-50',
-          softText: 'text-emerald-700',
-          border: 'border-emerald-200',
-          hex: '#10B981'
-        };
+        return { label: 'MUY BUENA', bg: 'bg-emerald-500', text: 'text-white', hex: '#10B981' };
       }
       if (pct >= 30) {
-        return {
-          label: 'BUENA',
-          bg: 'bg-blue-600',
-          text: 'text-white',
-          softBg: 'bg-blue-50',
-          softText: 'text-blue-700',
-          border: 'border-blue-200',
-          hex: '#2563EB'
-        };
+        return { label: 'BUENA', bg: 'bg-blue-600', text: 'text-white', hex: '#2563EB' };
       }
       if (pct >= 20) {
-        return {
-          label: 'ACEPTABLE',
-          bg: 'bg-amber-500',
-          text: 'text-white',
-          softBg: 'bg-amber-50',
-          softText: 'text-amber-800',
-          border: 'border-amber-200',
-          hex: '#F59E0B'
-        };
+        return { label: 'ACEPTABLE', bg: 'bg-amber-500', text: 'text-white', hex: '#F59E0B' };
       }
       if (pct >= 10) {
-        return {
-          label: 'BAJA',
-          bg: 'bg-red-500',
-          text: 'text-white',
-          softBg: 'bg-red-50',
-          softText: 'text-red-700',
-          border: 'border-red-200',
-          hex: '#EF4444'
-        };
+        return { label: 'BAJA', bg: 'bg-red-500', text: 'text-white', hex: '#EF4444' };
       }
-      return {
-        label: 'SIN META (<10%)',
-        bg: 'bg-slate-200',
-        text: 'text-slate-700',
-        softBg: 'bg-slate-100',
-        softText: 'text-slate-600',
-        border: 'border-slate-200',
-        hex: '#94A3B8'
-      };
+      return { label: 'SIN META (<10%)', bg: 'bg-slate-200', text: 'text-slate-700', hex: '#94A3B8' };
     }
 
     function getLineSummary(lineKey) {
@@ -1010,44 +816,24 @@
       let totalClosed = 0;
       let bestCity = null;
       let bestPct = -1;
-      let alertCity = null;
 
       line.cities.forEach(item => {
         const l = Number(item.leads) || 0;
         const c = Number(item.closed) || 0;
         const pct = calculatePercentage(l, c);
-        const days = calculateDaysRemaining(item.nextDate, item.manualDays);
-
         totalLeads += l;
         totalClosed += c;
-
         if (l > 0 && pct > bestPct) {
           bestPct = pct;
           bestCity = { ...item, pct };
-        }
-
-        // Alerta si faltan <= 2 días y porcentaje < 20%
-        if (l > 0 && days !== null && days >= 0 && days <= 2 && pct < 20) {
-          alertCity = { ...item, pct, days };
         }
       });
 
       const globalPct = calculatePercentage(totalLeads, totalClosed);
       const rating = getRatingInfo(globalPct);
-
-      return {
-        totalLeads,
-        totalClosed,
-        globalPct,
-        rating,
-        bestCity,
-        alertCity
-      };
+      return { totalLeads, totalClosed, globalPct, rating, bestCity };
     }
 
-    // =========================================================================
-    // 5. GESTIÓN DE SESIÓN Y ROLES
-    // =========================================================================
     function renderLogos() {
       const loginContainer = document.getElementById('login-logo-container');
       const headerContainer = document.getElementById('header-logo-container');
@@ -1110,12 +896,7 @@
         director: 'Director Comercial (Andru)'
       };
       document.getElementById('current-role-label').textContent = roleLabels[profileKey];
-
-      if (profileKey === 'director') {
-        activeTab = 'consolidated';
-      } else {
-        activeTab = 'report';
-      }
+      activeTab = profileKey === 'director' ? 'consolidated' : 'report';
 
       renderNavTabs();
       renderMainView();
@@ -1132,30 +913,24 @@
 
     function renderNavTabs() {
       const nav = document.getElementById('nav-tabs');
-      let tabs = [];
-
-      if (currentUser === 'director') {
-        tabs = [
-          { id: 'consolidated', label: 'Tablero Ejecutivo & Gráficos', icon: 'layout-dashboard' },
-          { id: 'edit_ecografias', label: 'Línea Ecografías', icon: 'activity' },
-          { id: 'edit_canencio', label: 'Línea Dr. Canencio', icon: 'stethoscope' },
-          { id: 'history', label: 'Historial Semanal', icon: 'history' }
-        ];
-      } else {
-        tabs = [
-          { id: 'report', label: 'Reporte Semanal', icon: 'clipboard-edit' },
-          { id: 'stats', label: 'Mis Estadísticas', icon: 'bar-chart-2' },
-          { id: 'history', label: 'Semanas Guardadas', icon: 'history' }
-        ];
-      }
+      const tabs = currentUser === 'director'
+        ? [
+            { id: 'consolidated', label: 'Tablero Ejecutivo & Gráficos', icon: 'layout-dashboard' },
+            { id: 'edit_ecografias', label: 'Línea Ecografías', icon: 'activity' },
+            { id: 'edit_canencio', label: 'Línea Dr. Canencio', icon: 'stethoscope' },
+            { id: 'history', label: 'Historial Semanal', icon: 'history' }
+          ]
+        : [
+            { id: 'report', label: 'Reporte Semanal', icon: 'clipboard-edit' },
+            { id: 'stats', label: 'Mis Estadísticas', icon: 'bar-chart-2' },
+            { id: 'history', label: 'Semanas Guardadas', icon: 'history' }
+          ];
 
       nav.innerHTML = tabs.map(t => {
         const isActive = activeTab === t.id;
         return `
           <button onclick="switchTab('${t.id}')" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap transition ${
-            isActive
-              ? 'bg-ips-navy text-white shadow-xs'
-              : 'text-slate-600 hover:bg-white hover:text-ips-navy'
+            isActive ? 'bg-ips-navy text-white shadow-xs' : 'text-slate-600 hover:bg-white hover:text-ips-navy'
           }">
             <i data-lucide="${t.icon}" class="w-4 h-4 ${isActive ? 'text-ips-cyan' : ''}"></i>
             <span>${t.label}</span>
@@ -1171,13 +946,8 @@
       lucide.createIcons();
     }
 
-    // =========================================================================
-    // 6. RENDERIZADO DE VISTAS PRINCIPALES
-    // =========================================================================
     function renderMainView() {
       const container = document.getElementById('main-content');
-      
-      // Destruir gráficos previos antes de re-renderizar
       Object.values(chartInstances).forEach(chart => chart && chart.destroy());
       chartInstances = {};
 
@@ -1186,15 +956,15 @@
           container.innerHTML = renderDirectorDashboardHTML();
           initDirectorCharts();
         } else if (activeTab === 'edit_ecografias') {
-          container.innerHTML = renderAdvisorReportHTML('ecografias', true);
+          container.innerHTML = renderAdvisorReportHTML('ecografias');
         } else if (activeTab === 'edit_canencio') {
-          container.innerHTML = renderAdvisorReportHTML('canencio', true);
+          container.innerHTML = renderAdvisorReportHTML('canencio');
         } else if (activeTab === 'history') {
           container.innerHTML = renderHistoryHTML();
         }
       } else {
         if (activeTab === 'report') {
-          container.innerHTML = renderAdvisorReportHTML(currentUser, false);
+          container.innerHTML = renderAdvisorReportHTML(currentUser);
         } else if (activeTab === 'stats') {
           container.innerHTML = renderAdvisorStatsHTML(currentUser);
           initAdvisorCharts(currentUser);
@@ -1205,17 +975,12 @@
       lucide.createIcons();
     }
 
-    // =========================================================================
-    // 7. VISTA DEL ASESOR: REPORTE SEMANAL INTERACTIVO
-    // =========================================================================
-    function renderAdvisorReportHTML(lineKey, isDirectorViewing = false) {
+    function renderAdvisorReportHTML(lineKey) {
       const line = appState.lines[lineKey];
       const summary = getLineSummary(lineKey);
 
       return `
         <div class="space-y-6 fade-in">
-          
-          <!-- Cabecera de Línea y Acciones Rápidas -->
           <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
               <div class="flex flex-wrap items-center gap-2 mb-1">
@@ -1231,31 +996,26 @@
               </div>
             </div>
 
-            <!-- Botones de Acción del Reporte -->
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="copyWhatsAppSummary('${lineKey}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
                 <i data-lucide="share-2" class="w-4 h-4"></i>
                 <span>Enviar por WhatsApp</span>
               </button>
-
               <button onclick="exportLineJSON('${lineKey}')" class="px-4 py-2.5 rounded-xl bg-ips-navy hover:bg-ips-blue text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
                 <i data-lucide="download" class="w-4 h-4 text-ips-cyan"></i>
                 <span>Exportar Reporte</span>
               </button>
-
               <button onclick="saveCurrentWeekToHistory()" class="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-ips-navy border border-sky-200 text-xs font-bold transition flex items-center gap-2">
                 <i data-lucide="bookmark-check" class="w-4 h-4 text-ips-blue"></i>
                 <span>Guardar en Historial</span>
               </button>
-
-              <button onclick="confirmClearWeek('${lineKey}')" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 text-xs font-bold transition flex items-center gap-1.5" title="Reiniciar valores a 0">
+              <button onclick="confirmClearWeek('${lineKey}')" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 text-xs font-bold transition flex items-center gap-1.5">
                 <i data-lucide="eraser" class="w-4 h-4"></i>
                 <span class="hidden sm:inline">Nueva Semana</span>
               </button>
             </div>
           </div>
 
-          <!-- Tarjetas Resumen KPI de la Línea -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs">
               <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
@@ -1298,15 +1058,12 @@
             </div>
           </div>
 
-          <!-- Tabla / Tarjetas de Ciudades -->
           <div class="bg-white rounded-3xl shadow-xs border border-slate-200/80 overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 class="font-bold text-ips-navy text-base">Control por Ciudad y Jornada</h2>
                 <p class="text-xs text-slate-500">Ingresa los leads de Meta, ventas logradas y la fecha de la próxima jornada.</p>
               </div>
-              
-              <!-- Agregar Ciudad -->
               <div class="flex items-center gap-2">
                 <input type="text" id="new-city-input-${lineKey}" placeholder="Nueva ciudad..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:border-ips-blue w-36 sm:w-44" onkeydown="if(event.key==='Enter') addCity('${lineKey}')">
                 <button onclick="addCity('${lineKey}')" class="px-3.5 py-2 rounded-xl bg-ips-navy hover:bg-ips-blue text-white text-xs font-bold transition flex items-center gap-1 shrink-0">
@@ -1316,7 +1073,6 @@
               </div>
             </div>
 
-            <!-- Vista Desktop: Tabla Profesional -->
             <div class="hidden md:block overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
@@ -1337,13 +1093,11 @@
               </table>
             </div>
 
-            <!-- Vista Móvil: Tarjetas Táctiles Cómodas -->
             <div class="md:hidden divide-y divide-slate-100">
               ${line.cities.map((item, idx) => renderCityMobileCard(lineKey, item, idx)).join('')}
             </div>
           </div>
 
-          <!-- Leyenda de Escala de Calificación -->
           <div class="bg-white rounded-2xl p-4 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="font-bold text-ips-navy">Tabla de Calificación IPS:</span>
             <div class="flex flex-wrap gap-1.5">
@@ -1354,7 +1108,6 @@
               <span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold">50% - 100% = EXCELENTE</span>
             </div>
           </div>
-
         </div>
       `;
     }
@@ -1370,7 +1123,7 @@
         return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold animate-pulse">¡ES HOY!</span>`;
       }
       if (days <= 2) {
-        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 text-xs font-extrabold">🔥 ${days} ${days === 1 ? 'día' : 'días'}</span>`;
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 text-xs font-extrabold">${days} ${days === 1 ? 'día' : 'días'}</span>`;
       }
       return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-sky-50 text-ips-blue text-xs font-bold">${days} días</span>`;
     }
@@ -1394,16 +1147,10 @@
           <td class="py-3 px-3">
             <input type="date" value="${item.nextDate || ''}" onchange="updateCityField('${lineKey}', ${idx}, 'nextDate', this.value)" class="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-ips-blue">
           </td>
-          <td class="py-3 px-3 text-center" id="days-cell-${lineKey}-${idx}">
-            ${renderDaysBadge(days)}
-          </td>
-          <td class="py-3 px-3 text-center font-black text-base text-ips-navy" id="pct-cell-${lineKey}-${idx}">
-            ${pct}%
-          </td>
+          <td class="py-3 px-3 text-center" id="days-cell-${lineKey}-${idx}">${renderDaysBadge(days)}</td>
+          <td class="py-3 px-3 text-center font-black text-base text-ips-navy" id="pct-cell-${lineKey}-${idx}">${pct}%</td>
           <td class="py-3 px-4 text-center" id="rating-cell-${lineKey}-${idx}">
-            <span class="inline-block px-3 py-1 rounded-xl text-[11px] font-extrabold tracking-wide ${rating.bg} ${rating.text}">
-              ${rating.label}
-            </span>
+            <span class="inline-block px-3 py-1 rounded-xl text-[11px] font-extrabold tracking-wide ${rating.bg} ${rating.text}">${rating.label}</span>
           </td>
           <td class="py-3 px-3 text-center">
             <button onclick="removeCity('${lineKey}', ${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" title="Eliminar ciudad">
@@ -1427,9 +1174,7 @@
               <input type="text" value="${item.city}" onchange="updateCityField('${lineKey}', ${idx}, 'city', this.value)" class="font-black text-base text-ips-navy bg-transparent border-b border-transparent focus:border-ips-blue focus:outline-none w-36">
             </div>
             <div class="flex items-center gap-2">
-              <span id="mobile-rating-${lineKey}-${idx}" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${rating.bg} ${rating.text}">
-                ${rating.label}
-              </span>
+              <span id="mobile-rating-${lineKey}-${idx}" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${rating.bg} ${rating.text}">${rating.label}</span>
               <button onclick="removeCity('${lineKey}', ${idx})" class="p-1.5 text-slate-400 hover:text-red-500">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
@@ -1458,15 +1203,12 @@
               <label class="text-[11px] font-bold text-slate-500">Jornada:</label>
               <input type="date" value="${item.nextDate || ''}" onchange="updateCityField('${lineKey}', ${idx}, 'nextDate', this.value)" class="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1">
             </div>
-            <div id="mobile-days-${lineKey}-${idx}">
-              ${renderDaysBadge(days)}
-            </div>
+            <div id="mobile-days-${lineKey}-${idx}">${renderDaysBadge(days)}</div>
           </div>
         </div>
       `;
     }
 
-    // Actualización en vivo sin perder el foco del input
     function updateCityField(lineKey, idx, field, value) {
       const item = appState.lines[lineKey].cities[idx];
       if (!item) return;
@@ -1483,21 +1225,17 @@
       appState.lines[lineKey].updatedAt = new Date().toLocaleString('es-CO');
       saveState();
 
-      // Actualizar celdas calculadas en tiempo real
       const pct = calculatePercentage(item.leads, item.closed);
       const rating = getRatingInfo(pct);
       const days = calculateDaysRemaining(item.nextDate, item.manualDays);
 
       const pctCell = document.getElementById(`pct-cell-${lineKey}-${idx}`);
       if (pctCell) pctCell.textContent = `${pct}%`;
-
       const mobilePct = document.getElementById(`mobile-pct-${lineKey}-${idx}`);
       if (mobilePct) mobilePct.textContent = `${pct}%`;
 
       const ratingCell = document.getElementById(`rating-cell-${lineKey}-${idx}`);
-      if (ratingCell) {
-        ratingCell.innerHTML = `<span class="inline-block px-3 py-1 rounded-xl text-[11px] font-extrabold tracking-wide ${rating.bg} ${rating.text}">${rating.label}</span>`;
-      }
+      if (ratingCell) ratingCell.innerHTML = `<span class="inline-block px-3 py-1 rounded-xl text-[11px] font-extrabold tracking-wide ${rating.bg} ${rating.text}">${rating.label}</span>`;
 
       const mobileRating = document.getElementById(`mobile-rating-${lineKey}-${idx}`);
       if (mobileRating) {
@@ -1507,11 +1245,9 @@
 
       const daysCell = document.getElementById(`days-cell-${lineKey}-${idx}`);
       if (daysCell) daysCell.innerHTML = renderDaysBadge(days);
-
       const mobileDays = document.getElementById(`mobile-days-${lineKey}-${idx}`);
       if (mobileDays) mobileDays.innerHTML = renderDaysBadge(days);
 
-      // Actualizar KPIs superiores de la línea
       const summary = getLineSummary(lineKey);
       const kpiLeads = document.getElementById(`kpi-leads-${lineKey}`);
       const kpiClosed = document.getElementById(`kpi-closed-${lineKey}`);
@@ -1521,9 +1257,7 @@
       if (kpiLeads) kpiLeads.textContent = summary.totalLeads;
       if (kpiClosed) kpiClosed.textContent = summary.totalClosed;
       if (kpiPct) kpiPct.textContent = `${summary.globalPct}%`;
-      if (kpiRating) {
-        kpiRating.innerHTML = `<span class="inline-block px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black tracking-wide ${summary.rating.bg} ${summary.rating.text}">${summary.rating.label}</span>`;
-      }
+      if (kpiRating) kpiRating.innerHTML = `<span class="inline-block px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black tracking-wide ${summary.rating.bg} ${summary.rating.text}">${summary.rating.label}</span>`;
     }
 
     function addCity(lineKey) {
@@ -1549,16 +1283,12 @@
 
     function removeCity(lineKey, idx) {
       const cityName = appState.lines[lineKey].cities[idx]?.city || 'esta ciudad';
-      openConfirm(
-        'Eliminar ciudad',
-        `¿Deseas eliminar "${cityName}" de este listado?`,
-        () => {
-          appState.lines[lineKey].cities.splice(idx, 1);
-          saveState();
-          renderMainView();
-          showToast(`Ciudad "${cityName}" eliminada.`, 'info');
-        }
-      );
+      openConfirm('Eliminar ciudad', `¿Deseas eliminar "${cityName}" de este listado?`, () => {
+        appState.lines[lineKey].cities.splice(idx, 1);
+        saveState();
+        renderMainView();
+        showToast(`Ciudad "${cityName}" eliminada.`, 'info');
+      });
     }
 
     function updateWeekLabel(val) {
@@ -1568,47 +1298,40 @@
     }
 
     function confirmClearWeek(lineKey) {
-      openConfirm(
-        'Iniciar Nueva Semana',
-        'Esto pondrá en 0 los Prospectos y Logradas de todas las ciudades de esta línea para comenzar una semana nueva. ¿Deseas continuar? (Consejo: guarda primero en el historial).',
-        () => {
-          appState.lines[lineKey].cities.forEach(c => {
-            c.leads = 0;
-            c.closed = 0;
-          });
-          appState.lines[lineKey].updatedAt = new Date().toLocaleString('es-CO');
-          saveState();
-          renderMainView();
-          showToast('Datos reiniciados para la nueva semana.', 'success');
-        }
-      );
+      openConfirm('Iniciar Nueva Semana', 'Esto pondrá en 0 los Prospectos y Logradas de todas las ciudades de esta línea. ¿Deseas continuar?', () => {
+        appState.lines[lineKey].cities.forEach(c => {
+          c.leads = 0;
+          c.closed = 0;
+        });
+        appState.lines[lineKey].updatedAt = new Date().toLocaleString('es-CO');
+        saveState();
+        renderMainView();
+        showToast('Datos reiniciados para la nueva semana.', 'success');
+      });
     }
 
-    // =========================================================================
-    // 8. COMPARTIR POR WHATSAPP Y EXPORTAR / IMPORTAR JSON
-    // =========================================================================
     function copyWhatsAppSummary(lineKey) {
       const line = appState.lines[lineKey];
       const summary = getLineSummary(lineKey);
 
-      let text = `🏥 *IPS HOME AND HEALTH - REPORTE COMERCIAL*\n`;
-      text += `📋 *Línea:* ${line.name}\n`;
-      text += `📅 *Periodo:* ${appState.weekLabel}\n`;
-      text += `━━━━━━━━━━━━━━━━━━━━\n`;
+      let text = `*IPS HOME AND HEALTH - REPORTE COMERCIAL*\n`;
+      text += `*Línea:* ${line.name}\n`;
+      text += `*Periodo:* ${appState.weekLabel}\n`;
+      text += `--------------------\n`;
 
       line.cities.forEach(c => {
         const pct = calculatePercentage(c.leads, c.closed);
         const rating = getRatingInfo(pct);
         const days = calculateDaysRemaining(c.nextDate, c.manualDays);
         const daysTxt = days !== null ? ` | Faltan: ${days}d` : '';
-        text += `📍 *${c.city}:* ${c.closed}/${c.leads} (*${pct}%* - ${rating.label})${daysTxt}\n`;
+        text += `*${c.city}:* ${c.closed}/${c.leads} (*${pct}%* - ${rating.label})${daysTxt}\n`;
       });
 
-      text += `━━━━━━━━━━━━━━━━━━━━\n`;
-      text += `📊 *TOTAL PROSPECTOS:* ${summary.totalLeads}\n`;
-      text += `✅ *TOTAL LOGRADAS:* ${summary.totalClosed}\n`;
-      text += `🎯 *EFECTIVIDAD GLOBAL:* ${summary.globalPct}%\n`;
-      text += `🏆 *CALIFICACIÓN:* *${summary.rating.label}*`;
+      text += `--------------------\n`;
+      text += `*TOTAL PROSPECTOS:* ${summary.totalLeads}\n`;
+      text += `*TOTAL LOGRADAS:* ${summary.totalClosed}\n`;
+      text += `*EFECTIVIDAD GLOBAL:* ${summary.globalPct}%\n`;
+      text += `*CALIFICACIÓN:* *${summary.rating.label}*`;
 
       copyToClipboard(text, '¡Resumen copiado! Listo para pegar en WhatsApp.');
     }
@@ -1617,20 +1340,19 @@
       const payload = {
         app: 'IPS_HOME_AND_HEALTH',
         type: 'LINE_REPORT',
-        lineKey: lineKey,
+        lineKey,
         weekLabel: appState.weekLabel,
         exportedAt: new Date().toISOString(),
         data: appState.lines[lineKey]
       };
-      const jsonStr = JSON.stringify(payload, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `Reporte_IPS_${lineKey}_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Archivo JSON descargado. Envíalo al Director Comercial.', 'success');
+      showToast('Archivo JSON descargado.', 'success');
     }
 
     function handleFileImport(event) {
@@ -1660,7 +1382,6 @@
           renderMainView();
           showToast(`Datos de "${parsed.data.name}" consolidados con éxito.`, 'success');
         } else if (parsed.lines) {
-          // Respaldo completo
           appState = { ...appState, ...parsed };
           saveState();
           closeModal('import-modal');
@@ -1674,9 +1395,6 @@
       }
     }
 
-    // =========================================================================
-    // 9. ESTADÍSTICAS DEL ASESOR INDIVIDUAL
-    // =========================================================================
     function renderAdvisorStatsHTML(lineKey) {
       const line = appState.lines[lineKey];
       const summary = getLineSummary(lineKey);
@@ -1693,25 +1411,18 @@
                 <span class="block text-[11px] font-bold text-slate-400">EFECTIVIDAD GENERAL</span>
                 <span class="text-2xl font-black text-ips-navy">${summary.globalPct}%</span>
               </div>
-              <span class="px-3.5 py-2 rounded-xl text-xs font-black ${summary.rating.bg} ${summary.rating.text}">
-                ${summary.rating.label}
-              </span>
+              <span class="px-3.5 py-2 rounded-xl text-xs font-black ${summary.rating.bg} ${summary.rating.text}">${summary.rating.label}</span>
             </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs">
               <h3 class="font-bold text-ips-navy text-sm mb-4">Prospectos Meta vs. Ventas Logradas</h3>
-              <div class="relative h-72 w-full">
-                <canvas id="advisor-bar-chart"></canvas>
-              </div>
+              <div class="relative h-72 w-full"><canvas id="advisor-bar-chart"></canvas></div>
             </div>
-
             <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs">
               <h3 class="font-bold text-ips-navy text-sm mb-4">% de Efectividad por Ciudad (Meta Mínima 30%)</h3>
-              <div class="relative h-72 w-full">
-                <canvas id="advisor-pct-chart"></canvas>
-              </div>
+              <div class="relative h-72 w-full"><canvas id="advisor-pct-chart"></canvas></div>
             </div>
           </div>
         </div>
@@ -1737,12 +1448,7 @@
               { label: 'Logradas (Cierres)', data: closedData, backgroundColor: '#0A2E5C', borderRadius: 6 }
             ]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom' } },
-            scales: { y: { beginAtZero: true } }
-          }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
         });
       }
 
@@ -1750,58 +1456,33 @@
       if (ctx2) {
         chartInstances.pct = new Chart(ctx2, {
           type: 'bar',
-          data: {
-            labels,
-            datasets: [
-              { label: '% Efectividad', data: pctData, backgroundColor: pctColors, borderRadius: 8 }
-            ]
-          },
-          options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { x: { beginAtZero: true, max: 100 } }
-          }
+          data: { labels, datasets: [{ label: '% Efectividad', data: pctData, backgroundColor: pctColors, borderRadius: 8 }] },
+          options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, max: 100 } } }
         });
       }
     }
 
-    // =========================================================================
-    // 10. PANEL DEL DIRECTOR COMERCIAL (VISTA CONSOLIDADA Y COMPARATIVA)
-    // =========================================================================
     function renderDirectorDashboardHTML() {
       const eco = getLineSummary('ecografias');
       const can = getLineSummary('canencio');
-
       const totalLeads = eco.totalLeads + can.totalLeads;
       const totalClosed = eco.totalClosed + can.totalClosed;
       const globalPct = calculatePercentage(totalLeads, totalClosed);
       const globalRating = getRatingInfo(globalPct);
 
-      // Alertas combinadas
       const alerts = [];
       ['ecografias', 'canencio'].forEach(key => {
         appState.lines[key].cities.forEach(c => {
           const pct = calculatePercentage(c.leads, c.closed);
           const days = calculateDaysRemaining(c.nextDate, c.manualDays);
-          if ((Number(c.leads) > 0) && days !== null && days >= 0 && days <= 3 && pct < 25) {
-            alerts.push({
-              line: key === 'ecografias' ? 'Ecografías' : 'Dr. Canencio',
-              city: c.city,
-              days,
-              pct,
-              leads: c.leads,
-              closed: c.closed
-            });
+          if (Number(c.leads) > 0 && days !== null && days >= 0 && days <= 3 && pct < 25) {
+            alerts.push({ line: key === 'ecografias' ? 'Ecografías' : 'Dr. Canencio', city: c.city, days, pct, leads: c.leads, closed: c.closed });
           }
         });
       });
 
       return `
         <div class="space-y-6 fade-in">
-          
-          <!-- Banner Ejecutivo -->
           <div class="bg-gradient-to-r from-ips-navy to-[#16498C] rounded-3xl p-6 text-white shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-ips-cyan text-xs font-bold mb-2">
@@ -1811,7 +1492,6 @@
               <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Tablero de Control IPS Home and Health</h1>
               <p class="text-xs sm:text-sm text-slate-200 mt-1">Comparativa semanal de campañas Meta y cierres por jornada • <strong>${appState.weekLabel}</strong></p>
             </div>
-
             <div class="flex flex-wrap gap-2">
               <button onclick="openModal('import-modal')" class="px-4 py-2.5 rounded-xl bg-ips-cyan hover:bg-sky-400 text-ips-navy font-extrabold text-xs shadow-md transition flex items-center gap-2">
                 <i data-lucide="upload-cloud" class="w-4 h-4"></i>
@@ -1824,38 +1504,29 @@
             </div>
           </div>
 
-          <!-- KPIs Globales de toda la IPS -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
               <span class="text-[11px] font-extrabold text-slate-400 uppercase">Total Leads Meta</span>
               <div class="text-3xl font-black text-ips-navy mt-1">${totalLeads}</div>
               <span class="text-xs text-slate-500 mt-1 block">Eco: ${eco.totalLeads} | Canencio: ${can.totalLeads}</span>
             </div>
-
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
               <span class="text-[11px] font-extrabold text-slate-400 uppercase">Total Ventas Logradas</span>
               <div class="text-3xl font-black text-emerald-600 mt-1">${totalClosed}</div>
               <span class="text-xs text-slate-500 mt-1 block">Eco: ${eco.totalClosed} | Canencio: ${can.totalClosed}</span>
             </div>
-
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
               <span class="text-[11px] font-extrabold text-slate-400 uppercase">Conversión Global IPS</span>
               <div class="text-3xl font-black text-ips-blue mt-1">${globalPct}%</div>
               <span class="text-xs text-slate-500 mt-1 block">Promedio ponderado</span>
             </div>
-
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs flex flex-col justify-between">
               <span class="text-[11px] font-extrabold text-slate-400 uppercase">Estado Comercial</span>
-              <div class="mt-1">
-                <span class="inline-block px-3.5 py-1.5 rounded-xl text-xs font-black ${globalRating.bg} ${globalRating.text}">
-                  ${globalRating.label}
-                </span>
-              </div>
+              <div class="mt-1"><span class="inline-block px-3.5 py-1.5 rounded-xl text-xs font-black ${globalRating.bg} ${globalRating.text}">${globalRating.label}</span></div>
               <span class="text-xs text-slate-500 mt-1 block">Meta esperada: ≥ 30%</span>
             </div>
           </div>
 
-          <!-- Alertas de Jornadas Próximas con Baja Conversión -->
           ${alerts.length > 0 ? `
             <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
               <div class="flex items-center gap-2 text-amber-900 font-extrabold text-xs uppercase mb-2">
@@ -1879,31 +1550,23 @@
             </div>
           ` : ''}
 
-          <!-- Comparativa Lado a Lado de los 2 Asesores -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             ${renderDirectorLineCard('ecografias', eco)}
             ${renderDirectorLineCard('canencio', can)}
           </div>
 
-          <!-- Gráficos Estadísticos Comparativos -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs">
               <h3 class="font-bold text-ips-navy text-sm mb-1">Prospectos vs. Logradas por Ciudad (Todas las Líneas)</h3>
               <p class="text-xs text-slate-400 mb-4">Comparación directa de volumen de leads recibidos y cierres reales</p>
-              <div class="relative h-80 w-full">
-                <canvas id="director-cities-chart"></canvas>
-              </div>
+              <div class="relative h-80 w-full"><canvas id="director-cities-chart"></canvas></div>
             </div>
-
             <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs">
               <h3 class="font-bold text-ips-navy text-sm mb-1">Comparativa de Efectividad (%)</h3>
               <p class="text-xs text-slate-400 mb-4">Ecografías vs. Dr. Carlos Canencio</p>
-              <div class="relative h-80 w-full">
-                <canvas id="director-compare-chart"></canvas>
-              </div>
+              <div class="relative h-80 w-full"><canvas id="director-compare-chart"></canvas></div>
             </div>
           </div>
-
         </div>
       `;
     }
@@ -1920,9 +1583,7 @@
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-ips-cyan">${lineKey === 'ecografias' ? 'Línea 1' : 'Línea 2'}</span>
                 <h3 class="text-lg font-black text-ips-navy">${line.name}</h3>
               </div>
-              <span class="px-3 py-1.5 rounded-xl text-xs font-black ${summary.rating.bg} ${summary.rating.text}">
-                ${summary.globalPct}% • ${summary.rating.label}
-              </span>
+              <span class="px-3 py-1.5 rounded-xl text-xs font-black ${summary.rating.bg} ${summary.rating.text}">${summary.globalPct}% • ${summary.rating.label}</span>
             </div>
 
             <div class="grid grid-cols-3 gap-2 mb-4 text-center">
@@ -1940,7 +1601,6 @@
               </div>
             </div>
 
-            <!-- Mini tabla resumen de ciudades -->
             <div class="space-y-2 mb-4">
               ${line.cities.map(c => {
                 const pct = calculatePercentage(c.leads, c.closed);
@@ -1977,18 +1637,9 @@
       const ecoCities = appState.lines.ecografias.cities;
       const canCities = appState.lines.canencio.cities;
 
-      const combinedLabels = [
-        ...ecoCities.map(c => `${c.city} (Eco)`),
-        ...canCities.map(c => `${c.city} (Can)`)
-      ];
-      const combinedLeads = [
-        ...ecoCities.map(c => Number(c.leads) || 0),
-        ...canCities.map(c => Number(c.leads) || 0)
-      ];
-      const combinedClosed = [
-        ...ecoCities.map(c => Number(c.closed) || 0),
-        ...canCities.map(c => Number(c.closed) || 0)
-      ];
+      const combinedLabels = [...ecoCities.map(c => `${c.city} (Eco)`), ...canCities.map(c => `${c.city} (Can)`)];
+      const combinedLeads = [...ecoCities.map(c => Number(c.leads) || 0), ...canCities.map(c => Number(c.leads) || 0)];
+      const combinedClosed = [...ecoCities.map(c => Number(c.closed) || 0), ...canCities.map(c => Number(c.closed) || 0)];
 
       const ctxCities = document.getElementById('director-cities-chart');
       if (ctxCities) {
@@ -2001,15 +1652,7 @@
               { label: 'Ventas Logradas', data: combinedClosed, backgroundColor: '#0A2E5C', borderRadius: 5 }
             ]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom' } },
-            scales: {
-              x: { ticks: { font: { size: 10 } } },
-              y: { beginAtZero: true }
-            }
-          }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { x: { ticks: { font: { size: 10 } } }, y: { beginAtZero: true } } }
         });
       }
 
@@ -2022,34 +1665,18 @@
           type: 'bar',
           data: {
             labels: ['Ecografías', 'Dr. Canencio'],
-            datasets: [
-              {
-                label: '% Efectividad de Cierre',
-                data: [ecoSum.globalPct, canSum.globalPct],
-                backgroundColor: [ecoSum.rating.hex, canSum.rating.hex],
-                borderRadius: 12,
-                barThickness: 54
-              }
-            ]
+            datasets: [{ label: '% Efectividad de Cierre', data: [ecoSum.globalPct, canSum.globalPct], backgroundColor: [ecoSum.rating.hex, canSum.rating.hex], borderRadius: 12, barThickness: 54 }]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, max: 100 } }
-          }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
         });
       }
     }
 
-    // =========================================================================
-    // 11. HISTORIAL DE SEMANAS GUARDADAS
-    // =========================================================================
     function saveCurrentWeekToHistory() {
       const ecoSum = getLineSummary('ecografias');
       const canSum = getLineSummary('canencio');
 
-      const snapshot = {
+      appState.history.unshift({
         id: Date.now(),
         savedAt: new Date().toLocaleString('es-CO'),
         weekLabel: appState.weekLabel,
@@ -2061,9 +1688,7 @@
           totalLeads: ecoSum.totalLeads + canSum.totalLeads,
           totalClosed: ecoSum.totalClosed + canSum.totalClosed
         }
-      };
-
-      appState.history.unshift(snapshot);
+      });
       saveState();
       showToast(`Reporte "${appState.weekLabel}" guardado en el historial.`, 'success');
     }
@@ -2076,9 +1701,7 @@
               <i data-lucide="folder-open" class="w-7 h-7"></i>
             </div>
             <h3 class="text-lg font-extrabold text-ips-navy">Aún no hay semanas archivadas</h3>
-            <p class="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-5">
-              Cuando finalices el reporte semanal, presiona "Guardar en Historial" para conservar el registro histórico y comparar semanas anteriores.
-            </p>
+            <p class="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-5">Guarda el reporte semanal para conservar el registro histórico y comparar semanas anteriores.</p>
             <button onclick="saveCurrentWeekToHistory(); renderMainView();" class="px-5 py-2.5 rounded-xl bg-ips-navy text-white text-xs font-bold hover:bg-ips-blue transition">
               Guardar Semana Actual Ahora
             </button>
@@ -2088,13 +1711,10 @@
 
       return `
         <div class="space-y-4 fade-in">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-xl font-black text-ips-navy">Historial de Reportes Semanales</h2>
-              <p class="text-xs text-slate-500">Registros guardados localmente en este dispositivo</p>
-            </div>
+          <div>
+            <h2 class="text-xl font-black text-ips-navy">Historial de Reportes Semanales</h2>
+            <p class="text-xs text-slate-500">Registros guardados en este dispositivo y nube</p>
           </div>
-
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${appState.history.map((h, idx) => `
               <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs flex flex-col justify-between">
@@ -2104,18 +1724,9 @@
                     <span class="text-[11px] text-slate-400">${h.savedAt}</span>
                   </div>
                   <div class="grid grid-cols-3 gap-2 my-3 text-center">
-                    <div class="bg-slate-50 p-2 rounded-xl">
-                      <span class="block text-[10px] font-bold text-slate-400">LEADS TOTAL</span>
-                      <span class="font-black text-ips-navy">${h.summary.totalLeads}</span>
-                    </div>
-                    <div class="bg-emerald-50 p-2 rounded-xl">
-                      <span class="block text-[10px] font-bold text-emerald-700">LOGRADAS</span>
-                      <span class="font-black text-emerald-600">${h.summary.totalClosed}</span>
-                    </div>
-                    <div class="bg-sky-50 p-2 rounded-xl">
-                      <span class="block text-[10px] font-bold text-ips-blue">ECO / CAN</span>
-                      <span class="font-black text-xs text-ips-navy">${h.summary.ecoPct}% / ${h.summary.canPct}%</span>
-                    </div>
+                    <div class="bg-slate-50 p-2 rounded-xl"><span class="block text-[10px] font-bold text-slate-400">LEADS TOTAL</span><span class="font-black text-ips-navy">${h.summary.totalLeads}</span></div>
+                    <div class="bg-emerald-50 p-2 rounded-xl"><span class="block text-[10px] font-bold text-emerald-700">LOGRADAS</span><span class="font-black text-emerald-600">${h.summary.totalClosed}</span></div>
+                    <div class="bg-sky-50 p-2 rounded-xl"><span class="block text-[10px] font-bold text-ips-blue">ECO / CAN</span><span class="font-black text-xs text-ips-navy">${h.summary.ecoPct}% / ${h.summary.canPct}%</span></div>
                   </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
@@ -2132,18 +1743,14 @@
     function restoreHistoryItem(idx) {
       const item = appState.history[idx];
       if (!item) return;
-      openConfirm(
-        'Cargar Reporte Histórico',
-        `¿Deseas cargar los datos de "${item.weekLabel}" en el panel activo?`,
-        () => {
-          appState.weekLabel = item.weekLabel;
-          appState.lines.ecografias = JSON.parse(JSON.stringify(item.ecografias));
-          appState.lines.canencio = JSON.parse(JSON.stringify(item.canencio));
-          saveState();
-          switchTab(currentUser === 'director' ? 'consolidated' : 'report');
-          showToast('Reporte histórico cargado.', 'success');
-        }
-      );
+      openConfirm('Cargar Reporte Histórico', `¿Deseas cargar los datos de "${item.weekLabel}" en el panel activo?`, () => {
+        appState.weekLabel = item.weekLabel;
+        appState.lines.ecografias = JSON.parse(JSON.stringify(item.ecografias));
+        appState.lines.canencio = JSON.parse(JSON.stringify(item.canencio));
+        saveState();
+        switchTab(currentUser === 'director' ? 'consolidated' : 'report');
+        showToast('Reporte histórico cargado.', 'success');
+      });
     }
 
     function deleteHistoryItem(idx) {
@@ -2153,9 +1760,6 @@
       showToast('Registro eliminado del historial.', 'info');
     }
 
-    // =========================================================================
-    // 12. CONFIGURACIÓN (LOGO, PIN, RESPALDO) Y UTILIDADES UI
-    // =========================================================================
     function openModal(id) {
       const modal = document.getElementById(id);
       if (!modal) return;
@@ -2208,8 +1812,7 @@
     }
 
     function exportFullBackup() {
-      const jsonStr = JSON.stringify(appState, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2220,19 +1823,15 @@
     }
 
     function confirmResetDemoData() {
-      openConfirm(
-        'Restaurar Datos Iniciales',
-        'Se restaurarán las ciudades y números iniciales de la pizarra. ¿Continuar?',
-        () => {
-          const keepLogo = appState.customLogo;
-          appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
-          appState.customLogo = keepLogo;
-          saveState();
-          closeModal('settings-modal');
-          if (currentUser) renderMainView();
-          showToast('Datos iniciales restaurados.', 'success');
-        }
-      );
+      openConfirm('Restaurar Datos Iniciales', 'Se restaurarán las ciudades y números iniciales de la pizarra. ¿Continuar?', () => {
+        const keepLogo = appState.customLogo;
+        appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        appState.customLogo = keepLogo;
+        saveState();
+        closeModal('settings-modal');
+        if (currentUser) renderMainView();
+        showToast('Datos iniciales restaurados.', 'success');
+      });
     }
 
     function copyManifestCode() {
@@ -2256,7 +1855,6 @@
       document.body.removeChild(textarea);
     }
 
-    // Sistema de Notificaciones Toast
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const colors = {
@@ -2274,10 +1872,7 @@
 
       const toast = document.createElement('div');
       toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg text-xs font-bold fade-in ${colors[type] || colors.info}`;
-      toast.innerHTML = `
-        <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
-        <span>${message}</span>
-      `;
+      toast.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
       container.appendChild(toast);
       lucide.createIcons();
 
@@ -2288,7 +1883,6 @@
       }, 3200);
     }
 
-    // Sistema de Confirmación Modal
     function openConfirm(title, message, onConfirm) {
       const modal = document.getElementById('confirm-modal');
       document.getElementById('confirm-title').textContent = title;
@@ -2313,14 +1907,22 @@
       lucide.createIcons();
     }
 
-    // Inicialización al cargar la página
     window.addEventListener('DOMContentLoaded', () => {
-      generateAppIconAndManifest();
       checkMagicUrlParam();
       renderLogos();
       initFirebaseSync();
       lucide.createIcons();
     });
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => console.log('Service Worker registrado:', reg.scope))
+          .catch((err) => console.error('Error al registrar SW:', err));
+      });
+    }
   </script>
 </body>
 </html>
